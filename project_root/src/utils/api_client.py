@@ -10,7 +10,7 @@ ENV_PATH = ".env"
 def create_session():
     retry = Retry(
         total=2,
-        status_forcelist=[500, 502, 503, 504],  # ❗ 인증 제외
+        status_forcelist=[500, 502, 503, 504], 
         allowed_methods=["GET", "POST", "PUT", "DELETE"],
         backoff_factor=0.3,
         raise_on_status=False,
@@ -43,18 +43,33 @@ def request_with_auto_refresh(method, url, headers, **kwargs):
     return response
 
 
-def api_request(method, url, access_token, **kwargs):
-    headers = {
-        "Authorization": f"Bearer {access_token}",
-        "Content-Type": "application/json",
-        "Origin": "https://qatrack.elice.io",
-        "Referer": "https://qatrack.elice.io/eci/",
-        "User-Agent": "Mozilla/5.0",
-    }
 
-    return request_with_auto_refresh(
-        method,
-        url,
-        headers=headers,
-        **kwargs
-    )
+
+
+class APIClient:
+    def __init__(self, access_token):
+        self.base_headers = {
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+            "Host": "portal.gov.elice.cloud",
+        }
+
+    def get(self, url, **kwargs):
+        return request_with_auto_refresh(
+            "GET", url, headers=self.base_headers, **kwargs
+        )
+
+    def post(self, url, json=None, **kwargs):
+        return request_with_auto_refresh(
+            "POST", url, headers=self.base_headers, json=json, **kwargs
+        )
+
+    def patch(self, url, json=None, **kwargs):
+        return request_with_auto_refresh(
+            "PATCH", url, headers=self.base_headers, json=json, **kwargs
+        )
+
+    def delete(self, url, **kwargs):
+        return request_with_auto_refresh(
+            "DELETE", url, headers=self.base_headers, **kwargs
+        )
