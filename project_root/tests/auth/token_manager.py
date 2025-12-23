@@ -1,20 +1,42 @@
 import os
+import requests
 from selenium import webdriver
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.chrome.options import Options
-from src.pages.login_page import LoginPage
 from dotenv import load_dotenv, set_key
+from src.pages.login_page import LoginPage
 
 ENV_PATH = ".env"
+
+
+def is_token_valid(token: str) -> bool:
+    if not token:
+        return False
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "Host": "portal.gov.elice.cloud",
+    }
+
+    try:
+        resp = requests.get(
+            "https://portal.gov.elice.cloud/api/user/resource/network/network_interface",
+            headers=headers,
+            timeout=5,
+        )
+        return resp.status_code == 200
+    except requests.RequestException:
+        return False
 
 
 class TokenManager:
     def __init__(self):
         load_dotenv(ENV_PATH)
 
-        self.token = os.getenv("ECI_ACCESS_TOKEN")
+        raw = os.getenv("ECI_ACCESS_TOKEN")
 
-        if self.token:
+        if raw and is_token_valid(raw):
+            self.token = raw
             return
 
         self.username = os.getenv("ECI_USERNAME")
@@ -25,7 +47,6 @@ class TokenManager:
 
         self.token = self._login_and_get_token()
         set_key(ENV_PATH, "ECI_ACCESS_TOKEN", self.token)
-        
 
     def _create_driver(self):
         options = Options()
@@ -34,13 +55,12 @@ class TokenManager:
 
     def _login_and_get_token(self):
         driver = self._create_driver()
-
         try:
             driver.get("https://qatrack.elice.io/eci/home")
-
             login_page = LoginPage(driver)
             login_page.login(self.username, self.password)
 
+            from selenium.webdriver.support.ui import WebDriverWait
             WebDriverWait(driver, 30).until(
                 lambda d: d.execute_script(
                     "return window.localStorage.getItem('accessToken') !== null;"
@@ -55,7 +75,6 @@ class TokenManager:
                 raise RuntimeError("accessToken 추출 실패")
 
             return token
-
         finally:
             driver.quit()
 
