@@ -1,15 +1,16 @@
 import requests
 import pytest
 from collections import Counter
+from src.utils.api_client import api_request
 
 BASE_URL = "https://portal.gov.elice.cloud/api"
 
-def test_compute_vm_list_validation(auth_headers):
-    response = requests.get(
+def test_compute_vm_list_validation(access_token):
+    response = api_request(
+        "GET",
         f"{BASE_URL}/user/resource/compute/virtual_machine",
-        headers=auth_headers
+        access_token
     )
-    
     assert response.status_code == 200, f"API 호출 실패: {response.status_code}"
 
     data = response.json()
@@ -22,11 +23,12 @@ def test_compute_vm_list_validation(auth_headers):
 
     assert total_count >= 0, "데이터 개수가 음수일 수 없습니다."
 
-def test_vm_status_mapping_and_count(auth_headers):
+def test_vm_status_mapping_and_count(access_token):
 
-    response = requests.get(
+    response = api_request(
+        "GET",
         f"{BASE_URL}/user/resource/compute/virtual_machine",
-        headers=auth_headers
+        access_token
     )
     assert response.status_code == 200
     
