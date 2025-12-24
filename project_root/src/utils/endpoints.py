@@ -1,5 +1,5 @@
 class Endpoints:
-    BASE_URL = "https://portal.gov.elice.cloud/api"
+    BASE_URL = "https://portal.gov.elice.cloud/api"  
     AUTH_CURRENT = f"{BASE_URL}/user/user/auth/current"
     VIRTUAL_MACHINE = f"{BASE_URL}/user/resource/compute/virtual_machine"
 
