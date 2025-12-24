@@ -7,3 +7,4 @@ class Endpoints:
 
     # Object Storage
     OBJECT_STORAGE = f"{BASE_URL}/user/resource/storage/object_storage"
+    
