@@ -43,9 +43,6 @@ def request_with_auto_refresh(method, url, headers, **kwargs):
     return response
 
 
-
-
-
 class APIClient:
     def __init__(self, access_token):
         self.base_headers = {
