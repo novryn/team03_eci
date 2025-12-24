@@ -15,6 +15,6 @@ class Endpoints:
     SUBNET = f"{BASE_URL}/user/resource/network/subnet"
     PUBLIC_IP = f"{BASE_URL}/user/resource/network/public_ip"
     VIRTUAL_NETWORK = f"{BASE_URL}/user/resource/network/virtual_network"
-    NETWORK_INTERFACE = f"{BASE_URL}/user/resource/network/network_interface"
+    OBJECT_STORAGE = f"{BASE_URL}/user/resource/storage/object_storage"
     BLOCK_STORAGE= f"{BASE_URL}/user/resource/storage/block_storage"
     SNAPSHOT = f"{BASE_URL}/user/resource/storage/block_storage/snapshot"
