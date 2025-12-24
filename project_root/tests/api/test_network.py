@@ -1,16 +1,7 @@
-import requests
+from src.utils.endpoints import Endpoints
 
-BASE_URL = "https://portal.gov.elice.cloud/api"
 
-def test_network_interface_list_success(access_token):
-    headers = {
-        "Authorization": f"Bearer {access_token}",
-        "Content-Type": "application/json",
-    }
 
-    response = requests.get(
-        f"{BASE_URL}/user/resource/network/network_interface",
-        headers=headers
-    )
-
+def test_network_interface_list_success(api_client):
+    response = api_client.get(Endpoints.NETWORK_INTERFACE)
     assert response.status_code == 200
