@@ -51,7 +51,7 @@ def test_BLK005_create_nondisk(create_block_storage):
     print("✅test_BLK005_create_nondisk - 빈 디스크 블록스토리지 생성 성공")
 
 
-def test_BLK00_create_image(get_list,create_block_storage):
+def test_BLK006_create_image(get_list,create_block_storage):
     # 실제 사용되고 있는 이미지 UUID 추출
     images = get_list(Endpoints.BLOCK_STORAGE)
     image_uuid = images[0]["image_id"]
@@ -59,7 +59,7 @@ def test_BLK00_create_image(get_list,create_block_storage):
     # post 요청
     payload = {
         "name": "team3_post_image",
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": ZONE_ID,
         "size_gib": 10,
         "dr": False,
         "image_id": image_uuid,
@@ -73,7 +73,7 @@ def test_BLK00_create_image(get_list,create_block_storage):
     print("✅test_BLK005_create_image - 이미지 블록스토리지 생성 성공")
 
 
-def test_BLK006_create_snapshot(api_client, get_list,create_block_storage):
+def test_BLK007_create_snapshot(get_list,create_block_storage):
     # 스냅샷 UUID 추출
     snapshots = get_list(Endpoints.SNAPSHOT)
     snapshot_uuid = snapshots[0]["id"]
@@ -81,7 +81,7 @@ def test_BLK006_create_snapshot(api_client, get_list,create_block_storage):
     # post 요청
     payload = {
         "name": "team3_post_snapshot",
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": ZONE_ID,
         "size_gib": 10,
         "dr": False,
         "image_id": None,
@@ -95,10 +95,10 @@ def test_BLK006_create_snapshot(api_client, get_list,create_block_storage):
     print("✅test_BLK005_create_snapshot - 스냅샷 블록스토리지 생성 성공")
 
 
-def test_BLK008_create_storge_missingName(create_block_storage):
+def test_BLK009_create_storge_missingName(create_block_storage):
     payload = {
         "name": None,
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": ZONE_ID,
         "size_gib": 10,
         "dr": False,
         "image_id": None,
@@ -110,3 +110,63 @@ def test_BLK008_create_storge_missingName(create_block_storage):
     print("✅test_BLK008_create_storge_missingName - 누락 요청 정상 차단 성공")
 
 
+def test_BLK015_patch_machineId(get_list,create_block_storage,wait,patch_block_storage):
+    #연결할 VM 추출
+    vms = get_list(Endpoints.VIRTUAL_MACHINE)
+    vm_uuid = vms[0]["id"]
+
+    # PATCH 할 블록스토리지 생성
+    payload = {
+        "name": "team3_patch_vm",
+        "zone_id": ZONE_ID,
+        "size_gib": 10,
+        "dr": False,
+        "image_id": None,
+        "snapshot_id": None
+    }
+    post_response = create_block_storage(payload).json()
+    storage_id = post_response["id"]
+
+    # PATCH 전에 storage status == prepared 될 때까지 대기
+    wait(
+        lambda: get_list(
+            f"{Endpoints.BLOCK_STORAGE}/{storage_id}"
+        ).get("status") == "prepared"
+    )
+    
+    # PATCH 요청
+    patch_body = patch_block_storage(storage_id, vm_uuid)
+
+    #GET 재조회로 실제 변경 검증
+    get_response = get_list(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
+    assert get_response["attached_machine_id"] == vm_uuid,"⛔test_BLK014_patch_machineId - PATCH + GET 검증 실패"
+    print("✅test_BLK014_patch_machineId - PATCH + GET 검증 성공")
+
+
+def test_BLK019_delete_blockstorage(create_block_storage,wait,get_list,api_client):
+    # 삭제할 블록스토리지 생성
+    payload = {
+        "name": "team3_delete",
+        "zone_id": ZONE_ID,
+        "size_gib": 10,
+        "dr": False,
+        "image_id": None,
+        "snapshot_id": None
+    }
+    post_response = create_block_storage(payload).json()
+    storage_id = post_response["id"]
+
+    wait(
+        lambda: get_list(
+            f"{Endpoints.BLOCK_STORAGE}/{storage_id}"
+        ).get("status") == "prepared"
+    )
+
+    # delete 요청
+    response = api_client.delete(
+        Endpoints.BLOCK_STORAGE/{storage_id}
+    ) 
+    response_body = response.json()
+
+    assert response_body["status"] == "deleting", "⛔test_BLK019_delete_blockstorage - 삭제 실패"
+    print("✅test_BLK019_delete_blockstorage - 삭제 성공")

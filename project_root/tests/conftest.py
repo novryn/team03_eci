@@ -34,3 +34,55 @@ def create_block_storage(api_client):
         )
         return response
     return _create
+
+
+# 대기
+import time
+
+@pytest.fixture
+def wait():
+    DEFAULT_TIMEOUT = 60
+    DEFAULT_INTERVAL = 3
+
+    def _wait(condition):
+        start_time = time.time()
+
+        while time.time() - start_time < DEFAULT_TIMEOUT:
+            try:
+                if condition():
+                    return True
+            except Exception:
+                pass
+
+            time.sleep(DEFAULT_INTERVAL)
+
+        pytest.fail(
+            f"⛔ condition not met within {DEFAULT_TIMEOUT}s"
+        )
+
+    return _wait
+
+
+# 블록스토리지 Patch
+@pytest.fixture
+def patch_block_storage(api_client):
+    """
+    블록스토리지 PATCH 요청 처리 픽스처
+    - storage_id: 수정할 블록스토리지 UUID
+    - attached_machine_id: 연결할 VM UUID
+    - PATCH 성공(status_code == 200) 검증 포함
+    """
+    def _patch(storage_id, attached_machine_id):
+        payload = {"attached_machine_id": attached_machine_id}
+        response = api_client.patch(
+            f"{Endpoints.BLOCK_STORAGE}/{storage_id}",
+            json=payload
+        )
+
+        # 200 검증
+        assert response.status_code == 200, f"⛔ PATCH 실패: {response.status_code}"
+        body = response.json()
+        assert body.get("id") == storage_id, "⛔ PATCH 응답 ID 불일치"
+
+        return body
+    return _patch
