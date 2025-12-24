@@ -1,5 +1,13 @@
-class Endpoints:
-    BASE_URL = "https://portal.gov.elice.cloud/api"  
+class Endpoints:    
+    BASE_URL = "https://portal.gov.elice.cloud/api"
+    AUTH_CURRENT = f"{BASE_URL}/user/user/auth/current"  
+    NETWORK_INTERFACE = f"{BASE_URL}/user/resource/network/network_interface"  
+    VIRTUAL_MACHINE = f"{BASE_URL}/user/resource/compute/virtual_machine"
+    METRIC = f"{BASE_URL}/user/metric/virtual_machine"
+       
+    @staticmethod
+    def metric_url(vm_id, metric_type):
+        return f"{Endpoints.METRIC}/{vm_id}/{metric_type}"
     AUTH_CURRENT = f"{BASE_URL}/user/user/auth/current"
     VIRTUAL_MACHINE = f"{BASE_URL}/user/resource/compute/virtual_machine"
 
@@ -8,3 +16,5 @@ class Endpoints:
     PUBLIC_IP = f"{BASE_URL}/user/resource/network/public_ip"
     VIRTUAL_NETWORK = f"{BASE_URL}/user/resource/network/virtual_network"
     OBJECT_STORAGE = f"{BASE_URL}/user/resource/storage/object_storage"
+    BLOCK_STORAGE= f"{BASE_URL}/user/resource/storage/block_storage"
+    SNAPSHOT = f"{BASE_URL}/user/resource/storage/block_storage/snapshot"
