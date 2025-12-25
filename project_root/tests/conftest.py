@@ -32,7 +32,8 @@ def create_block_storage(api_client):
             Endpoints.BLOCK_STORAGE,
             json=payload
         )
-        return response
+        assert response.status_code == 200
+        return response.json()
     return _create
 
 
@@ -86,3 +87,11 @@ def patch_block_storage(api_client):
 
         return body
     return _patch
+
+# 단순 삭제
+@pytest.fixture
+def delete_request(api_client):
+    def _delete(endpoint: str):
+        response = api_client.delete(endpoint)
+        return response.json()
+    return _delete
