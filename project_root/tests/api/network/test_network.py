@@ -1,6 +1,6 @@
 from src.utils.endpoints import Endpoints
 import uuid
-from tests.api.network.helpers import NetworkResources, ZONE_ID
+from tests.api.network.helpers import NetworkResources, ZONE_ID, safe_delete,  wait_until_resource_deleted
 
 
 def test_nt_001_network_interface_list_success(api_client):
@@ -66,15 +66,47 @@ def test_nt_005_network_interface_get_by_id_not_found(api_client):
     assert response.status_code in (404, 409)
 
 
-def test_nt_006_network_interface_create_success(api_client, nic_stack):
-    nic_id = nic_stack["nic_id"]
+def test_nt_006_network_interface_create_success(
+    api_client,
+    subnet_stack_no_nic,
+):
+    payload = {
+        "name": "nic-test",
+        "attached_subnet_id": subnet_stack_no_nic["subnet_id"],
+        "dr": False,
+        "zone_id": ZONE_ID,
+    }
 
-    response = api_client.get(f"{Endpoints.NETWORK_INTERFACE}/{nic_id}")
-    assert response.status_code == 200
+    nic_id = None
 
-    data = response.json()
-    assert data["id"] == nic_id
-    assert "status" in data
+    try:
+        response = api_client.post(
+            Endpoints.NETWORK_INTERFACE,
+            json=payload,
+        )
+        assert response.status_code == 200
+
+        data = response.json()
+        assert "id" in data
+        assert isinstance(data["id"], str)
+
+        nic_id = data["id"]
+        get_res = api_client.get(
+            f"{Endpoints.NETWORK_INTERFACE}/{nic_id}"
+        )
+        assert get_res.status_code == 200
+
+        get_data = get_res.json()
+        assert get_data["attached_subnet_id"] == payload["attached_subnet_id"]
+
+    finally:
+        safe_delete(
+            api_client,
+            Endpoints.NETWORK_INTERFACE,
+            nic_id,
+        )
+
+
 
 
 def test_nt_007_network_interface_duplicate_name_allowed(duplicate_nic_creator):
@@ -92,50 +124,41 @@ def test_nt_008_network_interface_update_success(api_client, nic_stack):
         "name": "nic-updated-name"
     }
 
-    patch_resp = api_client.patch(
+    patch_res = api_client.patch(
         f"{Endpoints.NETWORK_INTERFACE}/{nic_id}",
         json=payload,
     )
-    assert patch_resp.status_code == 200
+    assert patch_res.status_code == 200
 
-    patch_data = patch_resp.json()
+    patch_data = patch_res.json()
     assert patch_data.get("id") == nic_id
 
-    get_resp = api_client.get(
+    get_res = api_client.get(
         f"{Endpoints.NETWORK_INTERFACE}/{nic_id}"
     )
-    assert get_resp.status_code == 200
+    assert get_res.status_code == 200
 
-    data = get_resp.json()
+    data = get_res.json()
     assert data["id"] == nic_id
     assert data["name"] == payload["name"]
 
 
 
-def test_nt_009_network_interface_delete_success(api_client, subnet_stack):
-    subnet_id = subnet_stack["subnet_id"]
+
+def test_nt_009_network_interface_delete_success(api_client,subnet_stack_no_nic):
+    subnet_id = subnet_stack_no_nic["subnet_id"]
+
+    nic_id = NetworkResources.create_network_interface(api_client,subnet_id)
 
 
-    nic_id = NetworkResources.create_network_interface(
-        api_client, subnet_id
-    )
+    delete_res = api_client.delete(f"{Endpoints.NETWORK_INTERFACE}/{nic_id}")
+    assert delete_res.status_code == 200
 
+    delete_data = delete_res.json()
+    assert delete_data["id"] == nic_id
+    assert delete_data["status"] == "deleted"
 
-    delete_resp = api_client.delete(
-        f"{Endpoints.NETWORK_INTERFACE}/{nic_id}"
-    )
-    assert delete_resp.status_code == 200
-
-    data = delete_resp.json()
-    assert data["id"] == nic_id
-    assert data["status"] == "deleted"
-
-
-    get_resp = api_client.get(
-        f"{Endpoints.NETWORK_INTERFACE}/{nic_id}"
-    )
-    assert get_resp.status_code == 200
-    assert get_resp.json()["status"] == "deleted"
+    wait_until_resource_deleted(api_client,Endpoints.NETWORK_INTERFACE,nic_id)
 
 
 
@@ -169,6 +192,265 @@ def test_nt_010_subnet_list_success(api_client):
         assert isinstance(item["network_gw"], str)
         assert isinstance(item["status"], str)
 
+
+
+def test_nt_011_subnet_get_by_id(api_client, subnet_stack):
+    subnet_id = subnet_stack["subnet_id"]
+    vnet_id = subnet_stack["vnet_id"]
+
+    response = api_client.get(f"{Endpoints.SUBNET}/{subnet_id}")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert isinstance(data, dict)
+
+    required_keys = {
+        "id",
+        "name",
+        "status",
+        "attached_network_id",
+        "network_gw",
+    }
+    assert required_keys.issubset(data.keys())
+
+    assert data["id"] == subnet_id
+    assert data["attached_network_id"] == vnet_id
+    assert isinstance(data["status"], str)
+
+
+
+
+def test_nt_012_subnet_create_success(
+    api_client,
+    vnet_id,
+):
+    payload = {
+        "name": "subnet-test",
+        "attached_network_id": vnet_id,
+        "purpose": "virtual_machine",
+        "network_gw": "192.168.10.1/24",
+        "zone_id": ZONE_ID,
+    }
+
+    subnet_id = None
+
+    try:
+        response = api_client.post(
+            Endpoints.SUBNET,
+            json=payload,
+        )
+        assert response.status_code == 200
+
+        create_data = response.json()
+        assert "id" in create_data
+        subnet_id = create_data["id"]
+
+        get_res = api_client.get(
+            f"{Endpoints.SUBNET}/{subnet_id}"
+        )
+        assert get_res.status_code == 200
+
+        data = get_res.json()
+        assert data["name"] == payload["name"]
+        assert data["attached_network_id"] == payload["attached_network_id"]
+        assert data["network_gw"] == payload["network_gw"]
+
+    finally:
+        safe_delete(api_client,Endpoints.SUBNET,subnet_id)
+
+
+
+def test_nt_013_subnet_update_success(api_client, subnet_stack):
+    subnet_id = subnet_stack["subnet_id"]
+
+    payload = {
+        "name": "subnet-updated-name"
+    }
+
+    patch_res = api_client.patch(
+        f"{Endpoints.SUBNET}/{subnet_id}",
+        json=payload,
+    )
+    assert patch_res.status_code == 200
+
+    patch_data = patch_res.json()
+    assert patch_data.get("id") == subnet_id
+
+    get_res = api_client.get(
+        f"{Endpoints.SUBNET}/{subnet_id}"
+    )
+    assert get_res.status_code == 200
+
+    data = get_res.json()
+    assert data["id"] == subnet_id
+    assert data["name"] == payload["name"]
+
+
+def test_nt_014_subnet_delete_success(api_client, vnet_id):
+    subnet_id = NetworkResources.create_subnet(api_client, vnet_id)
+
+    delete_res = api_client.delete(f"{Endpoints.SUBNET}/{subnet_id}")
+    assert delete_res.status_code == 200
+
+    delete_data = delete_res.json()
+    assert delete_data["id"] == subnet_id
+    assert delete_data["status"] == "deleted"
+
+    wait_until_resource_deleted(api_client,Endpoints.SUBNET,subnet_id)
+
+
+
+
+def test_nt_015_vnet_list_success(api_client):
+    response = api_client.get(Endpoints.VIRTUAL_NETWORK)
+    assert response.status_code == 200
+
+    data = response.json()
+    assert isinstance(data, list)
+
+    if not data:
+        assert data == []
+        return
+
+    required_keys = {
+        "id",
+        "name",
+        "status",
+    }
+
+    for item in data:
+        assert isinstance(item, dict)
+        assert required_keys.issubset(item.keys())
+        assert isinstance(item["id"], str)
+        assert isinstance(item["name"], str)
+        assert isinstance(item["status"], str)
+
+
+
+def test_nt_016_vnet_get_by_id(api_client, vnet_id):
+    response = api_client.get(f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert isinstance(data, dict)
+
+    required_keys = {
+        "id",
+        "name",
+        "status",
+    }
+    assert required_keys.issubset(data.keys())
+
+    assert data["id"] == vnet_id
+    assert isinstance(data["name"], str)
+    assert isinstance(data["status"], str)
+
+
+def test_nt_017_vnet_create_success(api_client):
+    payload = {
+        "name": "vnet-test",
+        "zone_id": ZONE_ID,
+        "network_cidr": "192.168.0.0/16",
+    }
+
+    vnet_id = None
+
+    try:
+        response = api_client.post(Endpoints.VIRTUAL_NETWORK,json=payload)
+        assert response.status_code == 200
+
+        create_data = response.json()
+        assert "id" in create_data
+        vnet_id = create_data["id"]
+
+        get_res = api_client.get(f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}")
+        assert get_res.status_code == 200
+
+        data = get_res.json()
+        assert data["name"] == payload["name"]
+        assert data["network_cidr"] == payload["network_cidr"]
+        assert data["status"] in ("available", "active", "idle")
+
+    finally:
+        safe_delete(api_client,Endpoints.VIRTUAL_NETWORK,vnet_id)
+
+
+
+def test_nt_018_vnet_update_success(api_client, vnet_id):
+    payload = {
+        "name": "vnet-updated-name"
+    }
+
+    patch_res = api_client.patch(
+        f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}",
+        json=payload,
+    )
+    assert patch_res.status_code == 200
+
+    patch_data = patch_res.json()
+    assert patch_data.get("id") == vnet_id
+
+    get_res = api_client.get(f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}")
+    assert get_res.status_code == 200
+
+    data = get_res.json()
+    assert data["id"] == vnet_id
+    assert data["name"] == payload["name"]
+    assert data["status"] in ("available", "active", "idle")
+
+
+
+def test_nt_019_vnet_delete_success(api_client):
+    payload = {
+        "name": "vnet-delete-test",
+        "zone_id": ZONE_ID,
+        "network_cidr": "192.168.0.0/16",
+    }
+
+    create_res = api_client.post(Endpoints.VIRTUAL_NETWORK,json=payload,)
+    assert create_res.status_code == 200
+
+    vnet_id = create_res.json()["id"]
+
+    delete_res = api_client.delete(
+        f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}"
+    )
+    assert delete_res.status_code == 200
+
+    delete_data = delete_res.json()
+    assert delete_data["id"] == vnet_id
+    assert delete_data["status"] == "deleted"
+
+    wait_until_resource_deleted(api_client,Endpoints.VIRTUAL_NETWORK,vnet_id)
+
+
+
+def test_nt_020_public_ip_list_success(api_client):
+    response = api_client.get(Endpoints.PUBLIC_IP)
+    assert response.status_code == 200
+
+    data = response.json()
+    assert isinstance(data, list)
+
+    if not data:
+        assert data == []
+        return
+
+    required_keys = {
+        "id",
+        "ip",
+        "status",
+        "attached_network_interface_id",
+    }
+
+    for item in data:
+        assert isinstance(item, dict)
+        assert required_keys.issubset(item.keys())
+
+        assert isinstance(item["id"], str)
+        assert isinstance(item["ip"], str)
+        assert isinstance(item["status"], str)
+        assert isinstance(item["attached_network_interface_id"], str)
 
 
 
