@@ -215,3 +215,23 @@ def test_BLK019_delete_blockstorage(create_block_storage,wait,get_list,delete_re
     )
     assert del_res["status"] == "deleting", "⛔test_BLK019_delete_blockstorage - 삭제 실패"
     print("✅test_BLK019_delete_blockstorage - 삭제 성공")
+
+
+def test_BLK020_snapshot_list(create_snapshot,get_list):
+    # 조회 할 스냅샷 생성
+    snapshot = create_snapshot
+
+    # 조회
+    ss_list = get_list(Endpoints.SNAPSHOT)
+
+    # 검증
+    assert len(ss_list) > 0, "⛔ 스냅샷 목록이 비어 있음"
+
+    required_fields = ["id", "name", "size_gib", "status","block_storage_id"]
+    for snapshots in ss_list:
+        for field in required_fields:
+            assert field in snapshots, "test_BLK020_snapshot_list - 스냅샷 목록 조회 실패"
+    print("✅test_BLK020_snapshot_list - 스냅샷 목록 조회 성공")
+
+    
+

@@ -95,3 +95,59 @@ def delete_request(api_client):
         response = api_client.delete(endpoint)
         return response.json()
     return _delete
+
+# 스냅샷 생성 & 제거
+@pytest.fixture
+def create_snapshot(api_client, create_block_storage, wait, delete_request, get_list):
+    # 1. 블록스토리지 생성
+    storage_payload = {
+        "name": "team03_for_snapshot",
+        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "size_gib": 10,
+        "dr": False,
+        "image_id": None,
+        "snapshot_id": None
+    }
+
+    storage = create_block_storage(storage_payload)
+    storage_id = storage["id"]
+
+    wait(
+        lambda: api_client.get(
+            f"{Endpoints.BLOCK_STORAGE}/{storage_id}"
+        ).json()["status"] == "prepared"
+    )
+
+    # 2. 스냅샷 생성
+    snapshot_payload = {
+        "name": "team03_snapshot",
+        "block_storage_id": storage_id,
+        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
+    }
+
+    response = api_client.post(
+        Endpoints.SNAPSHOT,
+        json=snapshot_payload
+    )
+    assert response.status_code == 200
+
+    snapshot = {
+        "snapshot": response.json(),
+        "block_storage_id": storage_id
+    }
+
+    # return
+    yield snapshot
+
+    # 리소스 정리
+    snapshot_id = snapshot["snapshot"]["id"]
+
+    delete_request(f"{Endpoints.SNAPSHOT}/{snapshot_id}")
+
+    wait(
+        lambda: get_list(
+            f"{Endpoints.SNAPSHOT}/{snapshot_id}"
+        ).get("status") == "deleted"
+    )
+
+    delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
