@@ -33,7 +33,7 @@ def raw_invalid_token_session():
 
 
 
-##가상 네트워크 스택 생성 및 삭제
+##가상 네트워크 생성 및 삭제
 
 @pytest.fixture
 def vnet_id(api_client):
@@ -43,16 +43,16 @@ def vnet_id(api_client):
         "zone_id": ZONE_ID,
     }
 
-    resp = api_client.post(Endpoints.VIRTUAL_NETWORK, json=payload)
-    assert resp.status_code == 200, resp.text
+    res = api_client.post(Endpoints.VIRTUAL_NETWORK, json=payload)
+    assert res.status_code == 200, res.text
 
-    vnet_id = resp.json()["id"]
+    vnet_id = res.json()["id"]
     yield vnet_id
 
-    resp = api_client.delete(f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}")
-    assert resp.status_code in (200, 204), (
+    res = api_client.delete(f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}")
+    assert res.status_code in (200, 204), (
         f"VNet delete failed. vnet_id={vnet_id}, "
-        f"status={resp.status_code}, body={resp.text}"
+        f"status={res.status_code}, body={res.text}"
     )
 
 
@@ -71,10 +71,35 @@ def subnet_stack(api_client, vnet_id):
         }
     finally:
         if subnet_id:
-            resp = api_client.delete(f"{Endpoints.SUBNET}/{subnet_id}")
-            assert resp.status_code in (200, 204), (
+            res = api_client.delete(f"{Endpoints.SUBNET}/{subnet_id}")
+            assert res.status_code in (200, 204), (
                 f"Subnet delete failed. subnet_id={subnet_id}, "
-                f"status={resp.status_code}, body={resp.text}"
+                f"status={res.status_code}, body={res.text}"
+            )
+
+
+
+##네트워크 인터페이스용 서브넷 스택 생성 및 삭제
+
+@pytest.fixture
+def subnet_stack_no_nic(api_client, vnet_id):
+    subnet_id = None
+    try:
+        subnet_id = NetworkResources.create_subnet(api_client, vnet_id)
+        yield {
+            "vnet_id": vnet_id,
+            "subnet_id": subnet_id,
+        }
+    finally:
+        if subnet_id:
+            res = api_client.delete(f"{Endpoints.SUBNET}/{subnet_id}")
+
+            assert res.status_code in (200, 204), (
+                f"[Subnet teardown failed]\n"
+                f"subnet_id={subnet_id}\n"
+                f"status={res.status_code}\n"
+                f"body={res.text}\n"
+                f"Hint: A network interface may still be attached."
             )
 
 
@@ -99,6 +124,41 @@ def nic_stack(api_client, vnet_id):
             NetworkResources.delete_network_interface(api_client, nic_id)
         if subnet_id:
             NetworkResources.delete_subnet(api_client, subnet_id)
+
+
+
+##공인 ip용 네트워크 인터페이스 스택 생성 및 삭제
+
+@pytest.fixture
+def nic_stack_no_public_ip(api_client, vnet_id):
+    subnet_id = None
+    nic_id = None
+    try:
+        subnet_id = NetworkResources.create_subnet(api_client, vnet_id)
+        nic_id = NetworkResources.create_network_interface(api_client, subnet_id)
+
+        yield {
+            "vnet_id": vnet_id,
+            "subnet_id": subnet_id,
+            "nic_id": nic_id,
+        }
+
+    finally:
+        if nic_id:
+            res = api_client.delete(f"{Endpoints.NETWORK_INTERFACE}/{nic_id}")
+
+            assert res.status_code in (200, 204), (
+                f"[NIC teardown failed]\n"
+                f"nic_id={nic_id}\n"
+                f"status={res.status_code}\n"
+                f"body={res.text}\n"
+                f"Hint: A public IP may still be attached."
+            )
+
+        if subnet_id:
+            NetworkResources.delete_subnet(api_client, subnet_id)
+
+
 
 
 ##공인 ip 스택 생성 및 삭제
@@ -127,6 +187,8 @@ def public_ip_stack(api_client, vnet_id):
             NetworkResources.delete_subnet(api_client, subnet_id)
 
 
+
+
 ##중복 이름 네트워크 인터페이스 생성 및 삭제
 
 @pytest.fixture
@@ -139,7 +201,7 @@ def duplicate_nic_creator(api_client, vnet_id):
         subnet_id = NetworkResources.create_subnet(api_client, vnet_id)
         created_subnets.append(subnet_id)
 
-        resp = api_client.post(
+        res = api_client.post(
             Endpoints.NETWORK_INTERFACE,
             json={
                 "name": name,
@@ -148,9 +210,9 @@ def duplicate_nic_creator(api_client, vnet_id):
                 "zone_id": ZONE_ID,
             },
         )
-        assert resp.status_code == 200, resp.text
+        assert res.status_code == 200, res.text
 
-        nic_id = resp.json()["id"]
+        nic_id = res.json()["id"]
         created_nics.append(nic_id)
         return nic_id
 
