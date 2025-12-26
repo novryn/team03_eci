@@ -71,10 +71,7 @@ def test_nt_005_network_interface_get_by_id_not_found(api_client):
 
 
 
-def test_nt_006_network_interface_create_success(
-    api_client,
-    subnet_stack_no_nic,
-):
+def test_nt_006_network_interface_create_success(api_client,subnet_stack_no_nic):
     payload = {
         "name": "nic-test",
         "attached_subnet_id": subnet_stack_no_nic["subnet_id"],
@@ -574,18 +571,32 @@ def test_nt_024_public_ip_create_success(api_client):
 
 
 
-def test_nt_025_public_ip_update_success(api_client, public_ip_stack):       
-
+def test_nt_025_public_ip_update_attach_and_detach_success(api_client,public_ip_stack):
     public_ip_id = public_ip_stack["public_ip_id"]
+    nic_id = public_ip_stack["nic_id"]
 
-    patch_res = api_client.patch(
+
+    attach_res = api_client.patch(
+        f"{Endpoints.PUBLIC_IP}/{public_ip_id}",
+        json={"attached_network_interface_id": nic_id},
+    )
+    assert attach_res.status_code == 200
+    assert attach_res.json()["id"] == public_ip_id
+
+    get_res = api_client.get(f"{Endpoints.PUBLIC_IP}/{public_ip_id}")
+    assert get_res.status_code == 200
+
+    data = get_res.json()
+    assert data["attached_network_interface_id"] == nic_id
+
+
+    detach_res = api_client.patch(
         f"{Endpoints.PUBLIC_IP}/{public_ip_id}",
         json={"attached_network_interface_id": None},
     )
-    assert patch_res.status_code == 200
+    assert detach_res.status_code == 200
+    assert detach_res.json()["id"] == public_ip_id
 
-    patch_data = patch_res.json()
-    assert patch_data["id"] == public_ip_id
 
     get_res = api_client.get(f"{Endpoints.PUBLIC_IP}/{public_ip_id}")
     assert get_res.status_code == 200
