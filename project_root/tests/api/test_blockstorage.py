@@ -84,7 +84,7 @@ def test_BLK005_create_nondisk(create_block_storage,delete_request):
     )
 
 
-def test_BLK006_create_image(get_list,create_block_storage,delete_request):
+def test_BLK006_create_image(create_block_storage,delete_request):
     # post 요청
     payload = {
         "name": "team3_post_image",
@@ -230,8 +230,34 @@ def test_BLK020_snapshot_list(create_snapshot,get_list):
     required_fields = ["id", "name", "size_gib", "status","block_storage_id"]
     for snapshots in ss_list:
         for field in required_fields:
-            assert field in snapshots, "test_BLK020_snapshot_list - 스냅샷 목록 조회 실패"
+            assert field in snapshots, "⛔test_BLK020_snapshot_list - 스냅샷 목록 조회 실패"
     print("✅test_BLK020_snapshot_list - 스냅샷 목록 조회 성공")
 
-    
 
+def test_BLK021_snapshot_list_id(create_snapshot,get_list):
+    # 조회 할 스냅샷 생성
+    snapshot = create_snapshot
+    snapshot_id = create_snapshot["snapshot"]["id"]
+
+    # 조회
+    ss_list = get_list(f"{Endpoints.SNAPSHOT}/{snapshot_id}")
+
+    # 검증
+    assert ss_list["id"] == snapshot_id,"⛔test_BLK021_snapshot_list_id - 스냅샷 ID 조회 실패"
+    print("✅test_BLK021_snapshot_list_id - 스냅샷 ID 조회 성공")
+
+
+def test_BLK022_snapshot_create(create_snapshot):
+    snapshot = create_snapshot
+    response_body = create_snapshot["snapshot"]
+
+    assert "id" in response_body,"⛔test_BLK022_snapshot_create - 스냅샷 생성 실패"
+    print("✅test_BLK022_snapshot_create - 스냅샷 생성 성공")
+
+
+def test_BLK022_snapshot_create(create_snapshot):
+    snapshot = create_snapshot
+    response_body = create_snapshot["snapshot"]
+
+    assert "id" in response_body,"⛔test_BLK022_snapshot_create - 스냅샷 생성 실패"
+    print("✅test_BLK022_snapshot_create - 스냅샷 생성 성공")
