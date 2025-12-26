@@ -27,8 +27,8 @@ def test_hm001_resource_usage_success(api_client):
 
 
 # HM_002
-def test_hm002_resource_usage_no_auth_header_401(api_client):
-    test_name = "test_hm002_resource_usage_no_auth_header_401"
+def test_hm002_resource_usage_no_auth_header_fail(api_client):
+    test_name = "test_hm002_resource_usage_no_auth_header_fail"
 
     headers = copy.deepcopy(api_client.base_headers)
     headers.pop("Authorization", None)
@@ -44,8 +44,8 @@ def test_hm002_resource_usage_no_auth_header_401(api_client):
 
 
 # HM_003
-def test_hm003_resource_usage_invalid_token_401(api_client):
-    test_name = "test_hm003_resource_usage_invalid_token_401"
+def test_hm003_resource_usage_invalid_token_fail(api_client):
+    test_name = "test_hm003_resource_usage_invalid_token_fail"
 
     headers = copy.deepcopy(api_client.base_headers)
     headers["Authorization"] = "Bearer invalid_token"
