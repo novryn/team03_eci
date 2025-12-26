@@ -194,5 +194,10 @@ def create_snapshot_scheduler(api_client, create_block_storage, wait, delete_req
 
     if resp.status_code == 200:
         delete_request(f"{Endpoints.SCHEDULER}/{scheduler_id}")
+        wait(
+            lambda: get_list(
+                f"{Endpoints.SCHEDULER}/{scheduler_id}"
+            ).get("status") == "deleted"
+        )
         delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
    
