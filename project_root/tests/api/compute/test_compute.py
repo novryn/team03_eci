@@ -3,6 +3,7 @@ import pytest
 from collections import Counter
 from src.utils.endpoints import Endpoints
 from src.clients.request_payload_compute import get_common_metric_params
+from tests.api.compute.conftest import wait_for_status
 
 #CT-001
 def test_ct001_vm_list_validation(api_client):
@@ -87,9 +88,9 @@ def test_ct003_ct007_vm_metrics_common(api_client, metric_type):
 
 
 #CT-009
-def test_vm_create(api_client, create_resources):
+def test_vm_create(api_client, resources_cleanup):
 
-    ctx = create_resources
+    ctx = resources_cleanup
     zone_uuid = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
     nic_attached = False
     subnet_attached = False
@@ -98,7 +99,7 @@ def test_vm_create(api_client, create_resources):
     vm_payload = {
         "name": "vm-team03",
         "zone_id": zone_uuid,
-        "instance_type_id": "4c08f395-0679-4abc-a38d-ca108c0e1a42",
+        "instance_type_id": "830e2041-d477-4058-a65c-386a93ead237",
         "username": "team03",
         "password": "admin1212!@",
         "always_on": False,
@@ -152,8 +153,8 @@ def test_vm_create(api_client, create_resources):
         print(f"❌ 일부 리소스 연결 실패: {', '.join(missing)}")
 
 #CT-010
-def test_get_vm_detail_validation(api_client):
-    vm_id = ""
+def test_get_vm_detail_validation(api_client,resources_cleanup):
+    vm_id = resources_cleanup.get('vm_id')
     url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
 
     response = api_client.get(url)
@@ -182,3 +183,37 @@ def test_get_vm_detail_validation(api_client):
 
     assert res_data["id"] == vm_id, "❌ 요청한 VM ID와 응답 ID가 다릅니다."
     assert res_data["username"] == "team03", f"❌ 예상치 못한 username: {res_data['username']}"
+
+#CT-011
+def test_vm_start(api_client, resources_cleanup):
+    vm_id = resources_cleanup.get('vm_id')
+    zone_uuid = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
+    vm_url = f"{Endpoints.VM_ALLOCATION}"
+    payload = {
+        "machine_id": vm_id,
+        "zone_id": zone_uuid,
+        "count": 1
+    }
+    response = api_client.post(vm_url, json=payload)
+    assert response.status_code == 200, f"실행 요청 실패: {response.text}"
+
+    detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
+    wait_for_status(api_client, detail_url, "allocated")
+
+    res_data = response.json()
+    print(f"✅ 실행 요청 성공 응답: {res_data}")
+
+def test_vm_stop(api_client, resources_cleanup):
+    vm_id = resources_cleanup.get('vm_id')
+    detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
+    vm_data = wait_for_status(api_client, detail_url, "allocated")
+    allocation_id = vm_data.get('allocation_id')
+    assert allocation_id is not None, "allocated 상태임에도 Allocation ID를 찾을 수 없습니다."
+
+    stop_url = f"{Endpoints.VM_ALLOCATION}/{allocation_id}"
+    params = {"filter_machine_id": vm_id}
+
+    response = api_client.delete(stop_url, params=params)
+    assert response.status_code in [200, 204], f"중지 요청 실패: {response.text}"
+    wait_for_status(api_client, detail_url, "idle")
+    print(f"✅ 중지 완료 및 idle 상태 확인")
