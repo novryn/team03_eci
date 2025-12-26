@@ -97,8 +97,8 @@ def test_BLK006_create_image(create_block_storage,delete_request):
     response = create_block_storage(payload)
 
     # 검증
-    assert "id" in response, "⛔test_BLK005_create_image - 이미지 블록스토리지 생성 실패"
-    print("✅test_BLK005_create_image - 이미지 블록스토리지 생성 성공")
+    assert "id" in response, "⛔test_BLK006_create_image - 이미지 블록스토리지 생성 실패"
+    print("✅test_BLK006_create_image - 이미지 블록스토리지 생성 성공")
 
     # 리소스 정리
     del_res = delete_request(
@@ -123,8 +123,8 @@ def test_BLK007_create_snapshot(get_list,create_block_storage,delete_request):
     response = create_block_storage(payload)   
 
     # 검증
-    assert "id" in response, "⛔test_BLK005_create_snapshot - 스냅샷 블록스토리지 생성 실패"
-    print("✅test_BLK005_create_snapshot - 스냅샷 블록스토리지 생성 성공")
+    assert "id" in response, "⛔test_BLK007_create_snapshot - 스냅샷 블록스토리지 생성 실패"
+    print("✅test_BLK007_create_snapshot - 스냅샷 블록스토리지 생성 성공")
 
     # 리소스 정리
     del_res = delete_request(
@@ -262,10 +262,87 @@ def test_BLK024_snapshot_patch(create_snapshot,api_client):
     response = api_client.patch(
         f"{Endpoints.SNAPSHOT}/{snapshot_id}",
         json={"name": "team03_patched_snapshot"}
-    )
-    assert response.status_code == 200
+    ).json()
 
-    assert "id" in create_snapshot["snapshot"],"⛔test_BLK024_snapshot_patch - 스냅샷 수정 실패"
+    assert "id" in response,"⛔test_BLK024_snapshot_patch - 스냅샷 수정 실패"
     print("✅test_BLK024_snapshot_patch - 스냅샷 수정 성공")
+
+
+def test_BLK025_snapshot_delete(create_snapshot,delete_request,wait,get_list):
+    snapshot = create_snapshot
+    snapshot_id = snapshot["snapshot"]["id"]
+
+    del_snp = delete_request(f"{Endpoints.SNAPSHOT}/{snapshot_id}")
+
+    wait(
+        lambda: get_list(
+            f"{Endpoints.SNAPSHOT}/{snapshot_id}"
+        ).get("status") == "deleted"
+    )
+
+    delete_request(f"{Endpoints.BLOCK_STORAGE}/{snapshot_id}")
+
+    assert del_snp["status"] == "deleting", "⛔test_BLK024_snapshot_delete - 스냅샷 삭제 실패"
+    print("✅test_BLK024_snapshot_delete - 스냅샷 삭제 성공")
+
+
+def test_BLK026_scheduler_list(create_snapshot_scheduler,get_list):
+    scheduler = create_snapshot_scheduler
+
+    # 조회
+    scheduler_list = get_list(Endpoints.SCHEDULER)
+
+    # 검증
+    assert len(scheduler_list) > 0, "⛔ 스냅샷 목록이 비어 있음"
+
+    required_fields = ["name", "cron_expression", "max_snapshots","block_storage_id"]
+    for snapshots in scheduler_list:
+        for field in required_fields:
+            assert field in snapshots, "⛔test_BLK026_scheduler_list - 스냅샷 목록 조회 실패"
+    print("✅test_BLK026_scheduler_list - 스냅샷 목록 조회 성공")
+
+
+def test_BLK027_scheduler_list_id(create_snapshot_scheduler,get_list):
+    scheduler = create_snapshot_scheduler
+    scheduler_id = scheduler["scheduler"]["id"]
+
+    # 조회
+    scheduler_list = get_list(f"{Endpoints.SCHEDULER}/{scheduler_id}")
+
+    # 검증
+    assert len(scheduler_list) > 0, "⛔ 스냅샷 스케줄러 목록이 비어 있음"
+    assert scheduler_list["id"] == scheduler_id,"⛔test_BLK027_scheduler_list - 스냅샷 스케줄러 ID 조회 실패"
+    print("✅test_BLK027_scheduler_list - 스냅샷 스케줄러 ID 조회 성공")
+
+
+def test_BLK029_scheduler_create(create_snapshot_scheduler):
+    scheduler = create_snapshot_scheduler
+    response_body = scheduler["scheduler"]
+
+    assert "id" in response_body,"⛔test_BLK029_scheduler_create - 스냅샷 스케줄러 생성 실패"
+    print("✅test_BLK029_scheduler_create - 스냅샷 스케줄러 생성 성공")
+
+
+def test_BLK030_scheduler_patch(create_snapshot_scheduler,api_client):
+    scheduler = create_snapshot_scheduler
+    scheduler_id = scheduler["scheduler"]["id"]
+
+    response = api_client.patch(
+        f"{Endpoints.SCHEDULER}/{scheduler_id}",
+        json={"name": "team03_patched_scheduler"}
+    ).json()
+
+    assert "id" in response,"⛔test_BLK030_scheduler_patch - 스냅샷 스케줄러 수정 실패"
+    print("✅test_BLK030_scheduler_patch - 스냅샷 스케줄러 수정 성공")
+
+
+def test_BLK031_scheduler_delete(create_snapshot_scheduler,delete_request,wait,get_list):
+    scheduler = create_snapshot_scheduler
+    scheduler_id = scheduler["scheduler"]["id"]
+
+    del_snp = delete_request(f"{Endpoints.SCHEDULER}/{scheduler_id}")
+
+    assert del_snp["status"] == "deleted", "⛔test_BLK031_scheduler_delete - 스냅샷 스케줄러 삭제 실패"
+    print("✅test_BLK031_scheduler_delete - 스냅샷 스케줄러 삭제 성공")
 
 

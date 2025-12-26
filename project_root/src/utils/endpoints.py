@@ -20,6 +20,7 @@ class Endpoints:
     OBJECT_STORAGE = f"{BASE_URL}/user/resource/storage/object_storage"
     BLOCK_STORAGE= f"{BASE_URL}/user/resource/storage/block_storage"
     SNAPSHOT = f"{BASE_URL}/user/resource/storage/block_storage/snapshot"
+    SCHEDULER = f"{BASE_URL}/user/resource/storage/block_storage/snapshot_scheduler"
     
     #인프라
     REGION = f"{BASE_URL}/user/region"
@@ -34,3 +35,4 @@ class Endpoints:
 
     #병렬파일시스템
     PARALLEL_FILE_SYSTEM = f"{BASE_URL}/user/resource/storage/parallel_file_system"
+
