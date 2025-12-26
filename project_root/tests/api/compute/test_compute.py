@@ -3,8 +3,8 @@ import pytest
 from collections import Counter
 from src.utils.endpoints import Endpoints
 from src.clients.request_payload_compute import get_common_metric_params
-import time
 
+#CT-001
 def test_ct001_vm_list_validation(api_client):
     response = api_client.get(Endpoints.VIRTUAL_MACHINE)
     assert response.status_code == 200, f"API 호출 실패: {response.status_code}"
@@ -16,6 +16,7 @@ def test_ct001_vm_list_validation(api_client):
     print(f"현재 대시보드에 표시될 전체 VM 개수: {total_count}개")
     assert total_count >= 0, "데이터 개수가 음수일 수 없습니다."
 
+#CT-002
 def test_ct002_vm_status_mapping_and_count(api_client):
     response = api_client.get(Endpoints.VIRTUAL_MACHINE)
     assert response.status_code == 200, f"API 호출 실패: {response.status_code}"
@@ -38,6 +39,7 @@ def test_ct002_vm_status_mapping_and_count(api_client):
     total_sum = sum(processed_results.values())
     assert total_sum == len(vm_list), f"합산 오류: {total_sum} != {len(vm_list)}"
 
+#CT-003 ~ CT-007
 @pytest.mark.parametrize("metric_type", ["cpu","nvidia_gpu", "memory", "network", "block_storage"])
 def test_ct003_ct007_vm_metrics_common(api_client, metric_type):
     vm_id = "33776e2b-5899-4898-833d-19883932388a"
@@ -83,8 +85,75 @@ def test_ct003_ct007_vm_metrics_common(api_client, metric_type):
     print(f"   • 최대 사용량: {max_val:.2f} {unit}")
     print(f"   • 데이터 포인트: {len(processed_values)}개 수집됨")
 
-def test_ct009_get_vm_detail_validation(api_client):
-    vm_id = "33776e2b-5899-4898-833d-19883932388a"
+
+#CT-009
+def test_vm_create(api_client, create_resources):
+
+    ctx = create_resources
+    zone_uuid = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
+    nic_attached = False
+    subnet_attached = False
+    storage_attached = False    
+
+    vm_payload = {
+        "name": "vm-team03",
+        "zone_id": zone_uuid,
+        "instance_type_id": "4c08f395-0679-4abc-a38d-ca108c0e1a42",
+        "username": "team03",
+        "password": "admin1212!@",
+        "always_on": False,
+        "dr": False,
+        "on_init_script": ""
+    }
+    response = api_client.post(f"{Endpoints.VIRTUAL_MACHINE}", json=vm_payload)
+    vm_id = response.json()['id']
+    ctx['vm_id'] = vm_id
+    
+    for i in range(12):
+        vm_info = api_client.get(f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}").json()
+        current_status = vm_info.get('status')
+        
+        if current_status == 'idle':
+            
+            # 1. 네트워크 인터페이스 연결
+            nic_res = api_client.patch(f"{Endpoints.NETWORK_INTERFACE}/{ctx['nic_id']}", 
+                                    json={"attached_machine_id": vm_id})
+            if nic_res.status_code in [200, 204]:
+                nic_attached = True
+                print("✅ NIC 연결 성공")
+
+            # 2. 서브넷 연결
+            subnet_res = api_client.patch(f"{Endpoints.SUBNET}/{ctx['subnet_id']}", 
+                                    json={"attached_machine_id": vm_id})
+            if subnet_res.status_code in [200, 204]:
+                subnet_attached = True
+                print("✅ 서브넷 연결 성공")
+
+            # 3. 블록 스토리지 연결
+            storage_url = f"{Endpoints.BLOCK_STORAGE}/{ctx['storage_id']}"
+            storage_res = api_client.patch(storage_url, json={"attached_machine_id": vm_id})
+            if storage_res.status_code in [200, 204]:
+                storage_attached = True
+                print("✅ 블록 스토리지 연결 성공")
+            
+            # 모든 리소스가 연결되었다면 루프 종료
+            if nic_attached and subnet_attached and storage_attached:
+                break
+        
+        import time
+        time.sleep(5)
+
+    # 최종 결과 출력 및 검증
+    if not (nic_attached and subnet_attached and storage_attached):
+        missing = []
+        if not nic_attached: missing.append("NIC")
+        if not subnet_attached: missing.append("Subnet")
+        if not storage_attached: missing.append("Storage")
+        print(f"❌ 일부 리소스 연결 실패: {', '.join(missing)}")
+
+#CT-010
+def test_get_vm_detail_validation(api_client):
+    vm_id = ""
     url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
 
     response = api_client.get(url)
@@ -113,67 +182,3 @@ def test_ct009_get_vm_detail_validation(api_client):
 
     assert res_data["id"] == vm_id, "❌ 요청한 VM ID와 응답 ID가 다릅니다."
     assert res_data["username"] == "team03", f"❌ 예상치 못한 username: {res_data['username']}"
-
-def test_vm_creation_lifecycle(api_client, resource_context):
-
-    ctx = resource_context
-    zone_uuid = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
-    nic_attached = False
-    subnet_attached = False
-    storage_attached = False    
-
-    vm_payload = {
-        "name": "vm-team03",
-        "zone_id": zone_uuid,
-        "instance_type_id": "4c08f395-0679-4abc-a38d-ca108c0e1a42",
-        "username": "team03",
-        "password": "admin1212!@",
-        "always_on": False,
-        "dr": False,
-        "on_init_script": ""
-    }
-    response = api_client.post(f"{Endpoints.VIRTUAL_MACHINE}", json=vm_payload)
-    vm_id = response.json()['id']
-    ctx['vm_id'] = vm_id
-    
-    for i in range(12):
-        vm_info = api_client.get(f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}").json()
-        current_status = vm_info.get('status')
-        
-        if current_status == 'idle':
-            
-            # 1. 네트워크 인터페이스 연결
-            nic_res = api_client.patch(f"{Endpoints.NETWORK_INTERFACE}/{ctx['nic_id']}", 
-                                     json={"attached_machine_id": vm_id})
-            if nic_res.status_code in [200, 204]:
-                nic_attached = True
-                print("✅ NIC 연결 성공")
-
-            # 2. 서브넷 연결
-            subnet_res = api_client.patch(f"{Endpoints.SUBNET}/{ctx['subnet_id']}", 
-                                        json={"attached_machine_id": vm_id})
-            if subnet_res.status_code in [200, 204]:
-                subnet_attached = True
-                print("✅ 서브넷 연결 성공")
-
-            # 3. 블록 스토리지 연결
-            storage_url = f"{Endpoints.BLOCK_STORAGE}/{ctx['storage_id']}"
-            storage_res = api_client.patch(storage_url, json={"attached_machine_id": vm_id})
-            if storage_res.status_code in [200, 204]:
-                storage_attached = True
-                print("✅ 블록 스토리지 연결 성공")
-            
-            # 모든 리소스가 연결되었다면 루프 종료
-            if nic_attached and subnet_attached and storage_attached:
-                break
-        
-        import time
-        time.sleep(5)
-
-    # 최종 결과 출력 및 검증
-    if not (nic_attached and subnet_attached and storage_attached):
-        missing = []
-        if not nic_attached: missing.append("NIC")
-        if not subnet_attached: missing.append("Subnet")
-        if not storage_attached: missing.append("Storage")
-        print(f"❌ 일부 리소스 연결 실패: {', '.join(missing)}")
