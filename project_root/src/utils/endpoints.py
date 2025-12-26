@@ -21,11 +21,13 @@ class Endpoints:
     BLOCK_STORAGE= f"{BASE_URL}/user/resource/storage/block_storage"
     SNAPSHOT = f"{BASE_URL}/user/resource/storage/block_storage/snapshot"
     
+    #인프라
     REGION = f"{BASE_URL}/user/region"
     ZONE = f"{BASE_URL}/user/infra/zone"
     INSTANCE_TYPE = f"{BASE_URL}/user/infra/instance_type"
     BLOCK_STORAGE_IMAGE = f"{BASE_URL}/user/infra/block_storage_image"
     
+    #홈
     RESOURCE_USAGE = f"{BASE_URL}/user/organization/resource_usage"
     VM_ALLOCATION = f"{BASE_URL}/user/resource/compute/virtual_machine_allocation"
     NOTICE = f"{BASE_URL}/user/notice"
