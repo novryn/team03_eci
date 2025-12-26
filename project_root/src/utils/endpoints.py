@@ -29,3 +29,6 @@ class Endpoints:
     RESOURCE_USAGE = f"{BASE_URL}/user/organization/resource_usage"
     VM_ALLOCATION = f"{BASE_URL}/user/resource/compute/virtual_machine_allocation"
     NOTICE = f"{BASE_URL}/user/notice"
+
+    #병렬파일시스템
+    PARALLEL_FILE_SYSTEM = f"{BASE_URL}/user/resource/storage/parallel_file_system"
