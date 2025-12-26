@@ -158,3 +158,18 @@ def resources_cleanup(api_client, create_resources):
             print(f"✅ 가상 네트워크 삭제 완료")
     except Exception as e:
         print(f"❌ 삭제 도중 오류 발생: {e}")
+
+@pytest.fixture(scope="module")
+def cluster_cleanup(api_client):
+    resources = {"cluster_id": None}
+    
+    yield resources
+
+    if resources.get('cluster_id'):
+        cluster_id = resources['cluster_id']
+        cluster_url = f"{Endpoints.CLUSTER}/{cluster_id}"
+        
+        api_client.delete(cluster_url)
+        
+        wait_for_resource_deletion(api_client, cluster_url)
+        print(f"✅ 가상 클러스터 삭제 완료")
