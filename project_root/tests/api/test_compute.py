@@ -132,32 +132,32 @@ def test_vm_creation_lifecycle(api_client, resource_context):
         "dr": False,
         "on_init_script": ""
     }
-    response = api_client.post(f"{Endpoints.BASE_URL}/user/resource/compute/virtual_machine", json=vm_payload)
+    response = api_client.post(f"{Endpoints.VIRTUAL_MACHINE}", json=vm_payload)
     vm_id = response.json()['id']
     ctx['vm_id'] = vm_id
     
     for i in range(12):
-        vm_info = api_client.get(f"{Endpoints.BASE_URL}/user/resource/compute/virtual_machine/{vm_id}").json()
+        vm_info = api_client.get(f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}").json()
         current_status = vm_info.get('status')
         
         if current_status == 'idle':
             
             # 1. 네트워크 인터페이스 연결
-            nic_res = api_client.patch(f"{Endpoints.BASE_URL}/user/resource/network/network_interface/{ctx['nic_id']}", 
+            nic_res = api_client.patch(f"{Endpoints.NETWORK_INTERFACE}/{ctx['nic_id']}", 
                                      json={"attached_machine_id": vm_id})
             if nic_res.status_code in [200, 204]:
                 nic_attached = True
                 print("✅ NIC 연결 성공")
 
             # 2. 서브넷 연결
-            subnet_res = api_client.patch(f"{Endpoints.BASE_URL}/user/resource/network/subnet/{ctx['subnet_id']}", 
+            subnet_res = api_client.patch(f"{Endpoints.SUBNET}/{ctx['subnet_id']}", 
                                         json={"attached_machine_id": vm_id})
             if subnet_res.status_code in [200, 204]:
                 subnet_attached = True
                 print("✅ 서브넷 연결 성공")
 
             # 3. 블록 스토리지 연결
-            storage_url = f"{Endpoints.BASE_URL}/user/resource/storage/block_storage/{ctx['storage_id']}"
+            storage_url = f"{Endpoints.BLOCK_STORAGE}/{ctx['storage_id']}"
             storage_res = api_client.patch(storage_url, json={"attached_machine_id": vm_id})
             if storage_res.status_code in [200, 204]:
                 storage_attached = True

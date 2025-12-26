@@ -52,7 +52,7 @@ def resource_context(api_client):
             "zone_id": zone_uuid,
             "network_cidr": "192.168.0.0/16"
         }
-        vnet_res = api_client.post(f"{Endpoints.BASE_URL}/user/resource/network/virtual_network", json=vnet_payload)
+        vnet_res = api_client.post(f"{Endpoints.VIRTUAL_NETWORK}", json=vnet_payload)
         if vnet_res.status_code in [200, 201]: 
             resources['vnet_id'] = vnet_res.json().get('id')
 
@@ -64,7 +64,7 @@ def resource_context(api_client):
             "purpose": "virtual_machine",
             "dr": False     
         }
-        subnet_res = api_client.post(f"{Endpoints.BASE_URL}/user/resource/network/subnet", json=subnet_payload)
+        subnet_res = api_client.post(f"{Endpoints.SUBNET}", json=subnet_payload)
         if subnet_res.status_code in [200, 201]:
             resources['subnet_id'] = subnet_res.json().get('id')
 
@@ -73,7 +73,7 @@ def resource_context(api_client):
             "dr": False,
             "tags": {}
         }
-        pip_res = api_client.post(f"{Endpoints.BASE_URL}/user/resource/network/public_ip", json=pip_payload)
+        pip_res = api_client.post(f"{Endpoints.PUBLIC_IP}", json=pip_payload)
         if pip_res.status_code in [200, 201]:
             resources['pip_id'] = pip_res.json().get('id')
 
@@ -86,7 +86,7 @@ def resource_context(api_client):
             "dr": False,
             "tags": {}
         }
-        storage_res = api_client.post(f"{Endpoints.BASE_URL}/user/resource/storage/block_storage", json=storage_payload)
+        storage_res = api_client.post(f"{Endpoints.BLOCK_STORAGE}", json=storage_payload)
         if storage_res.status_code in [200, 201]:
             resources['storage_id'] = storage_res.json().get('id')
 
@@ -97,7 +97,7 @@ def resource_context(api_client):
             "dr": False,
             "tags": {}
         }
-        nic_res = api_client.post(f"{Endpoints.BASE_URL}/user/resource/network/network_interface", json=nic_payload)
+        nic_res = api_client.post(f"{Endpoints.NETWORK_INTERFACE}", json=nic_payload)
         if nic_res.status_code in [200, 201]:
             resources['nic_id'] = nic_res.json().get('id')
 
@@ -107,13 +107,13 @@ def resource_context(api_client):
         print("\n♻️ 리소스 삭제 프로세스 시작...")
 
         if resources.get('vm_id'):
-            vm_url = f"{Endpoints.BASE_URL}/user/resource/compute/virtual_machine/{resources['vm_id']}"
+            vm_url = f"{Endpoints.VIRTUAL_MACHINE}/{resources['vm_id']}"
             if resources.get('nic_id'):
-                api_client.patch(f"{Endpoints.BASE_URL}/user/resource/network/network_interface/{resources['nic_id']}", 
+                api_client.patch(f"{Endpoints.NETWORK_INTERFACE}/{resources['nic_id']}", 
                                  json={"attached_machine_id": None})
                          
             if resources.get('storage_id'):
-                api_client.patch(f"{Endpoints.BASE_URL}/user/resource/storage/block_storage/{resources['storage_id']}", 
+                api_client.patch(f"{Endpoints.BLOCK_STORAGE}/{resources['storage_id']}", 
                                  json={"attached_machine_id": None})
                 
             del_res = api_client.delete(vm_url, params={"agreement": True})
@@ -126,31 +126,31 @@ def resource_context(api_client):
                 print(f"❌ VM 삭제 최종 실패: {del_res.text}")
        
         if resources.get('storage_id'):
-            storage_url = f"{Endpoints.BASE_URL}/user/resource/storage/block_storage/{resources['storage_id']}"
+            storage_url = f"{Endpoints.BLOCK_STORAGE}/{resources['storage_id']}"
             api_client.delete(storage_url)
             wait_for_resource_deletion(api_client, storage_url)
             print(f"✅ 스토리지 삭제 완료")
 
         if resources.get('pip_id'):
-            pip_url = f"{Endpoints.BASE_URL}/user/resource/network/public_ip/{resources['pip_id']}"
+            pip_url = f"{Endpoints.PUBLIC_IP}/{resources['pip_id']}"
             api_client.delete(pip_url)
             wait_for_resource_deletion(api_client, pip_url)
             print(f"✅ 공인 IP 삭제 완료")
 
         if resources.get('nic_id'):
-            nic_url = f"{Endpoints.BASE_URL}/user/resource/network/network_interface/{resources['nic_id']}"
+            nic_url = f"{Endpoints.NETWORK_INTERFACE}/{resources['nic_id']}"
             api_client.delete(nic_url)
             wait_for_resource_deletion(api_client, nic_url)
             print(f"✅ NIC 삭제 완료")
 
         if resources.get('subnet_id'):
-            subnet_url = f"{Endpoints.BASE_URL}/user/resource/network/subnet/{resources['subnet_id']}"
+            subnet_url = f"{Endpoints.SUBNET}/{resources['subnet_id']}"
             api_client.delete(subnet_url)
             wait_for_resource_deletion(api_client, subnet_url)
             print(f"✅ 서브넷 삭제 완료")
 
         if resources.get('vnet_id'):
-            vnet_url = f"{Endpoints.BASE_URL}/user/resource/network/virtual_network/{resources['vnet_id']}"
+            vnet_url = f"{Endpoints.VIRTUAL_NETWORK}/{resources['vnet_id']}"
             api_client.delete(vnet_url)
             wait_for_resource_deletion(api_client, vnet_url)
             print(f"✅ 가상 네트워크 삭제 완료")
