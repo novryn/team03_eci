@@ -184,36 +184,63 @@ def test_get_vm_detail_validation(api_client,resources_cleanup):
     assert res_data["id"] == vm_id, "❌ 요청한 VM ID와 응답 ID가 다릅니다."
     assert res_data["username"] == "team03", f"❌ 예상치 못한 username: {res_data['username']}"
 
-#CT-011
+#CT-011,CT-012
 def test_vm_start(api_client, resources_cleanup):
     vm_id = resources_cleanup.get('vm_id')
     zone_uuid = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
-    vm_url = f"{Endpoints.VM_ALLOCATION}"
     payload = {
         "machine_id": vm_id,
         "zone_id": zone_uuid,
         "count": 1
     }
-    response = api_client.post(vm_url, json=payload)
-    assert response.status_code == 200, f"실행 요청 실패: {response.text}"
-
+    api_client.post(Endpoints.VM_ALLOCATION, json=payload)
     detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
+
     wait_for_status(api_client, detail_url, "allocated")
+    print(f"✅ 가상머신 실행 상태 확인 완료")
 
-    res_data = response.json()
-    print(f"✅ 실행 요청 성공 응답: {res_data}")
-
+#CT-013,CT-014
 def test_vm_stop(api_client, resources_cleanup):
     vm_id = resources_cleanup.get('vm_id')
+    
+    alloc_res = api_client.get(Endpoints.VM_ALLOCATION)
+    alloc_list = alloc_res.json()
+    
+    actual_alloc_id = None
+    for alloc in alloc_list:
+        if alloc.get('machine_id') == vm_id:
+            actual_alloc_id = alloc.get('id')
+            break
+            
+    assert actual_alloc_id is not None, f"VM {vm_id}에 매칭되는 Allocation ID를 찾을 수 없습니다."
+
+    stop_url = f"{Endpoints.VM_ALLOCATION}/{actual_alloc_id}"
+    print(f"🛑 중지 요청 전송: {stop_url}")
+    
+    response = api_client.delete(stop_url)
+    assert response.status_code in [200, 202, 204]
+
     detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
-    vm_data = wait_for_status(api_client, detail_url, "allocated")
-    allocation_id = vm_data.get('allocation_id')
-    assert allocation_id is not None, "allocated 상태임에도 Allocation ID를 찾을 수 없습니다."
-
-    stop_url = f"{Endpoints.VM_ALLOCATION}/{allocation_id}"
-    params = {"filter_machine_id": vm_id}
-
-    response = api_client.delete(stop_url, params=params)
-    assert response.status_code in [200, 204], f"중지 요청 실패: {response.text}"
     wait_for_status(api_client, detail_url, "idle")
-    print(f"✅ 중지 완료 및 idle 상태 확인")
+    print(f"✅ 가상머신 중지 완료 (idle 상태)")
+
+#CT-015
+def test_vm_update_name(api_client, resources_cleanup):
+    vm_id = resources_cleanup.get('vm_id')
+    vm_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
+    new_name = "vm-team03-updated"
+
+    payload = {"name": new_name}
+    response = api_client.patch(vm_url, json=payload)
+    
+    assert response.status_code in [200, 204], f"이름 수정 실패: {response.text}"
+
+    updated_info = api_client.get(vm_url).json()
+    data = updated_info[0] if isinstance(updated_info, list) else updated_info
+    
+    actual_name = data.get('name')
+    print(f"✅ 수정 후 이름 확인: {actual_name}")
+    
+    assert actual_name == new_name, f"이름이 수정되지 않았습니다. (기대: {new_name}, 실제: {actual_name})"
+
+

@@ -7,14 +7,13 @@ def wait_for_status(api_client, url, target_status, timeout=120, interval=3):
     while time.time() - start_time < timeout:
         response = api_client.get(url)
         if response.status_code == 200:
-            res_data = response.json()
-            # 서버 응답이 리스트인 경우 첫 번째 요소 추출, 아닐 경우 그대로 사용
-            data = res_data[0] if isinstance(res_data, list) else res_data
-            current_status = data.get('status')
-            if current_status == target_status:
+            data = response.json()
+            data = data[0] if isinstance(data, list) else data
+            
+            if data.get('status') == target_status:
                 return data
         time.sleep(interval)
-    raise TimeoutError(f"상태 변경 대기 시간 초과: {url} (기대 상태: {target_status})")
+    raise TimeoutError(f"상태 변경 대기 시간 초과: {url}")
 
 def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
 
