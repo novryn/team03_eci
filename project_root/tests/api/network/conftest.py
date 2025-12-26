@@ -1,5 +1,4 @@
 import pytest
-import requests
 import uuid
 from src.utils.api_client import APIClient
 from src.utils.endpoints import Endpoints
@@ -9,28 +8,14 @@ from tests.api.network.helpers import NetworkResources, ZONE_ID
 
 @pytest.fixture
 def unauthenticated_api_client():
-
-    client = APIClient(access_token="")
-
-    client.base_headers.pop("Authorization", None)
-
-    return client
+    return APIClient(access_token=None)   
 
 
 ##무작위 토큰 사용
 
 @pytest.fixture
-def raw_invalid_token_session():
-
-    session = requests.Session()
-    session.headers.update({
-        "Authorization": "Bearer invalid.random.token",
-        "Content-Type": "application/json",
-    })
-    return session
-
-
-
+def invalid_token_api_client():
+    return APIClient(access_token="invalid.random.token")
 
 
 ##가상 네트워크 생성 및 삭제

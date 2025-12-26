@@ -34,8 +34,8 @@ def test_nt_002_network_interface_list_without_token(unauthenticated_api_client)
 
 
 
-def test_nt_003_network_interface_list_with_invalid_token(raw_invalid_token_session):
-    response = raw_invalid_token_session.get(Endpoints.NETWORK_INTERFACE)
+def test_nt_003_network_interface_list_with_invalid_token(invalid_token_api_client):
+    response = invalid_token_api_client.get(Endpoints.NETWORK_INTERFACE)
 
     assert response.status_code in (401, 403), "⛔test_nt_003_network_interface_list_with_invalid_token - 유효하지 않은 토큰 오류 미반환"
 
