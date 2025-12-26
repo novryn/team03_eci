@@ -3,8 +3,8 @@ import requests
 from src.utils.endpoints import Endpoints
 
 # HM_001
-def test_hm001_resource_usage_success(api_client):
-    test_name = "test_hm001_resource_usage_success"
+def test_hm_001_resource_usage_success(api_client):
+    test_name = "test_hm_001_resource_usage_success"
 
     response = api_client.get(Endpoints.RESOURCE_USAGE, timeout=10)
     assert response.status_code == 200, f"⛔{test_name} - 조회 실패 (status={response.status_code})"
@@ -27,8 +27,8 @@ def test_hm001_resource_usage_success(api_client):
 
 
 # HM_002
-def test_hm002_resource_usage_no_auth_header_fail(api_client):
-    test_name = "test_hm002_resource_usage_no_auth_header_fail"
+def test_hm_002_resource_usage_no_auth_header_fail(api_client):
+    test_name = "test_hm_002_resource_usage_no_auth_header_fail"
 
     headers = copy.deepcopy(api_client.base_headers)
     headers.pop("Authorization", None)
@@ -44,8 +44,8 @@ def test_hm002_resource_usage_no_auth_header_fail(api_client):
 
 
 # HM_003
-def test_hm003_resource_usage_invalid_token_fail(api_client):
-    test_name = "test_hm003_resource_usage_invalid_token_fail"
+def test_hm_003_resource_usage_invalid_token_fail(api_client):
+    test_name = "test_hm_003_resource_usage_invalid_token_fail"
 
     headers = copy.deepcopy(api_client.base_headers)
     headers["Authorization"] = "Bearer invalid_token"
@@ -61,8 +61,8 @@ def test_hm003_resource_usage_invalid_token_fail(api_client):
 
 
 # HM_004 - 활성 가상머신 카드 조회
-def test_hm004_virtual_machine_list_success(api_client):
-    test_name = "test_hm004_virtual_machine_list_success"
+def test_hm_004_virtual_machine_list_success(api_client):
+    test_name = "test_hm_004_virtual_machine_list_success"
 
     response = api_client.get(
         Endpoints.VIRTUAL_MACHINE,
@@ -81,8 +81,8 @@ def test_hm004_virtual_machine_list_success(api_client):
 
 
 # HM_005 - 가상머신 리소스 정보 카드 조회
-def test_hm005_virtual_machine_allocation_success(api_client):
-    test_name = "test_hm005_virtual_machine_allocation_success"
+def test_hm_005_virtual_machine_allocation_success(api_client):
+    test_name = "test_hm_005_virtual_machine_allocation_success"
 
     response = api_client.get(
         Endpoints.VM_ALLOCATION,
@@ -108,8 +108,8 @@ def test_hm005_virtual_machine_allocation_success(api_client):
 
 
 # HM_006 - 스토리지 현황 카드 조회
-def test_hm006_block_storage_list_success(api_client):
-    test_name = "test_hm006_block_storage_list_success"
+def test_hm_006_block_storage_list_success(api_client):
+    test_name = "test_hm_006_block_storage_list_success"
 
     response = api_client.get(
         Endpoints.BLOCK_STORAGE,
@@ -128,8 +128,8 @@ def test_hm006_block_storage_list_success(api_client):
 
 
 # HM_007 - 공지사항 카드 조회
-def test_hm007_notice_list_success(api_client):
-    test_name = "test_hm007_notice_list_success"
+def test_hm_007_notice_list_success(api_client):
+    test_name = "test_hm_007_notice_list_success"
 
     response = api_client.get(
         Endpoints.NOTICE,
