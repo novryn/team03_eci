@@ -1,3 +1,4 @@
+import time
 import pytest
 from src.utils.endpoints import Endpoints
 from dotenv import load_dotenv
@@ -47,9 +48,6 @@ def create_block_storage(api_client,delete_request):
         if resp.status_code == 200:
             delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
 
-
-# 대기
-import time
 
 @pytest.fixture
 def wait():
