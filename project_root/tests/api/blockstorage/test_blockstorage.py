@@ -255,9 +255,17 @@ def test_BLK022_snapshot_create(create_snapshot):
     print("✅test_BLK022_snapshot_create - 스냅샷 생성 성공")
 
 
-def test_BLK022_snapshot_create(create_snapshot):
+def test_BLK024_snapshot_patch(create_snapshot,api_client):
     snapshot = create_snapshot
-    response_body = create_snapshot["snapshot"]
+    snapshot_id = create_snapshot["snapshot"]["id"]
 
-    assert "id" in response_body,"⛔test_BLK022_snapshot_create - 스냅샷 생성 실패"
-    print("✅test_BLK022_snapshot_create - 스냅샷 생성 성공")
+    response = api_client.patch(
+        f"{Endpoints.SNAPSHOT}/{snapshot_id}",
+        json={"name": "team03_patched_snapshot"}
+    )
+    assert response.status_code == 200
+
+    assert "id" in create_snapshot["snapshot"],"⛔test_BLK024_snapshot_patch - 스냅샷 수정 실패"
+    print("✅test_BLK024_snapshot_patch - 스냅샷 수정 성공")
+
+
