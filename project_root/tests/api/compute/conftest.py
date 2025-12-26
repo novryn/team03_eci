@@ -20,7 +20,7 @@ def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
         time.sleep(interval)
     raise TimeoutError(f"리소스 삭제 대기 시간 초과: {url}")
 
-@pytest.fixture(scope="function")
+@pytest.fixture(scope="module")
 def create_resources(api_client):
     resources = {
         "vnet_id": None,
@@ -89,8 +89,8 @@ def create_resources(api_client):
 
     return resources
 
-@pytest.fixture(scope="function")
-def resourses_context(api_client, create_resources):
+@pytest.fixture(scope="module")
+def resourses_cleanup(api_client, create_resources):
     resources = create_resources
 
     yield resources
