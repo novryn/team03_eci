@@ -833,3 +833,181 @@ def test_obj_045_user_delete_auth_fail(api_client, unauthorized_client, object_s
     # 1. Status Code 검증 (401 또는 403)
     assert response.status_code in [401, 403], \
         f"Expected 401 or 403, got {response.status_code}"
+    
+
+# OBJ_046: 권한 생성 - 정상
+def test_obj_046_grant_create_success(api_client, object_storage_factory):
+    endpoint = f"{Endpoints.OBJECT_STORAGE}/user_grant"
+    
+    # 사전 준비: 버킷 + 사용자 생성
+    bucket_id = object_storage_factory["create_bucket"]("obj046")
+    user_id = object_storage_factory["create_user"]("obj046")
+    
+    # 테스트: 권한 생성
+    grant_id = object_storage_factory["create_grant"](bucket_id, user_id)
+    
+    # 1. 생성 성공 확인
+    assert grant_id is not None, "Failed to create grant"
+    
+    # 2. 생성된 권한 조회로 검증
+    params = {"filter_object_storage_id": bucket_id, "count": 50}
+    get_response = api_client.get(endpoint, params=params)
+    
+    assert get_response.status_code == 200, "Grant list query failed"
+    
+    grants = get_response.json()
+    grant_ids = [g.get("id") for g in grants]
+    
+    assert grant_id in grant_ids, "Created grant not found in list"
+
+
+# OBJ_047: 권한 생성 - 필수값 누락
+def test_obj_047_grant_create_missing_required_field(api_client):
+    endpoint = f"{Endpoints.OBJECT_STORAGE}/user_grant"
+    
+    payload = {
+        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "permission": "read_write"
+        # object_storage_id, object_storage_user_id 누락
+    }
+    
+    response = api_client.post(endpoint, json=payload)
+    
+    # 1. Status Code 검증 (400 또는 422)
+    assert response.status_code in [400, 422], \
+        f"Expected 400 or 422, got {response.status_code}"
+
+
+# OBJ_048: 권한 생성 - 인증 실패
+def test_obj_048_grant_create_auth_fail(unauthorized_client):
+    endpoint = f"{Endpoints.OBJECT_STORAGE}/user_grant"
+    
+    payload = {
+        "object_storage_id": "some-bucket-id",
+        "permission": "read_write",
+        "object_storage_user_id": "some-user-id",
+        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
+    }
+    
+    response = unauthorized_client.post(endpoint, json=payload)
+    
+    # 1. Status Code 검증 (401 또는 403)
+    assert response.status_code in [401, 403], \
+        f"Expected 401 or 403, got {response.status_code}"
+
+
+# OBJ_049: 권한 수정 - 정상
+def test_obj_049_grant_update_success(api_client, object_storage_factory):
+    endpoint = f"{Endpoints.OBJECT_STORAGE}/user_grant"
+    
+    # 사전 준비: 버킷 + 사용자 + 권한 생성
+    bucket_id = object_storage_factory["create_bucket"]("obj049")
+    user_id = object_storage_factory["create_user"]("obj049")
+    grant_id = object_storage_factory["create_grant"](bucket_id, user_id)
+    
+    assert grant_id is not None, "Failed to create grant"
+    
+    # 테스트: 권한 수정 (read_write → read_only)
+    update_payload = {
+        "permission": "read_only"
+    }
+    response = api_client.patch(f"{endpoint}/{grant_id}", json=update_payload)
+    
+    # 1. Status Code 검증
+    assert response.status_code == 200, f"Expected 200, got {response.status_code}"
+    
+    # 2. Response에 grant_id 포함 확인
+    data = response.json()
+    assert "id" in data, "Missing 'id' in response"
+    
+    # 3. 후속 조회로 수정 확인
+    params = {"filter_object_storage_id": bucket_id, "count": 50}
+    get_response = api_client.get(endpoint, params=params)
+    get_data = get_response.json()
+    
+    # 수정된 권한 찾기
+    updated_grant = next((g for g in get_data if g.get("id") == grant_id), None)
+    assert updated_grant is not None, "Updated grant not found"
+    assert updated_grant["permission"] == "read_only", "Permission not updated"
+
+
+# OBJ_050: 권한 수정 - 존재하지 않는 grant_id
+def test_obj_050_grant_update_not_found(api_client):
+    endpoint = f"{Endpoints.OBJECT_STORAGE}/user_grant"
+    fake_id = "nonexistent-grant-id"
+    payload = {"permission": "read_only"}
+    
+    response = api_client.patch(f"{endpoint}/{fake_id}", json=payload)
+    
+    # 1. Status Code 검증 (404)
+    assert response.status_code == 404, f"Expected 404, got {response.status_code}"
+
+
+# OBJ_051: 권한 수정 - 인증 실패
+def test_obj_051_grant_update_auth_fail(api_client, unauthorized_client, object_storage_factory):
+    endpoint = f"{Endpoints.OBJECT_STORAGE}/user_grant"
+    
+    # 실제 존재하는 권한 생성
+    bucket_id = object_storage_factory["create_bucket"]("obj051")
+    user_id = object_storage_factory["create_user"]("obj051")
+    grant_id = object_storage_factory["create_grant"](bucket_id, user_id)
+    
+    assert grant_id is not None, "Failed to create grant"
+    
+    payload = {"permission": "read_only"}
+    
+    # 토큰 없이 수정 시도
+    response = unauthorized_client.patch(f"{endpoint}/{grant_id}", json=payload)
+    
+    # 1. Status Code 검증 (401 또는 403)
+    assert response.status_code in [401, 403], \
+        f"Expected 401 or 403, got {response.status_code}"
+
+
+# OBJ_052: 권한 삭제 - 정상
+def test_obj_052_grant_delete_success(api_client, object_storage_factory):
+    endpoint = f"{Endpoints.OBJECT_STORAGE}/user_grant"
+    
+    # 사전 준비: 버킷 + 사용자 + 권한 생성
+    bucket_id = object_storage_factory["create_bucket"]("obj052")
+    user_id = object_storage_factory["create_user"]("obj052")
+    grant_id = object_storage_factory["create_grant"](bucket_id, user_id)
+    
+    assert grant_id is not None, "Failed to create grant"
+    
+    # 테스트: 권한 삭제
+    response = api_client.delete(f"{endpoint}/{grant_id}")
+    
+    # 1. Status Code 검증
+    assert response.status_code == 200, f"Expected 200, got {response.status_code}"
+    
+    # 2. Response Body 검증
+    data = response.json()
+    assert data["id"] == grant_id, "Grant ID mismatch"
+    
+    # 3. 삭제 후 조회하면 없어야 함
+    params = {"filter_object_storage_id": bucket_id, "count": 50}
+    get_response = api_client.get(endpoint, params=params)
+    get_data = get_response.json()
+    
+    grant_ids = [g.get("id") for g in get_data]
+    assert grant_id not in grant_ids, "Deleted grant still exists"
+
+
+# OBJ_054: 권한 삭제 - 인증 실패
+def test_obj_054_grant_delete_auth_fail(api_client, unauthorized_client, object_storage_factory):
+    endpoint = f"{Endpoints.OBJECT_STORAGE}/user_grant"
+    
+    # 실제 존재하는 권한 생성
+    bucket_id = object_storage_factory["create_bucket"]("obj054")
+    user_id = object_storage_factory["create_user"]("obj054")
+    grant_id = object_storage_factory["create_grant"](bucket_id, user_id)
+    
+    assert grant_id is not None, "Failed to create grant"
+    
+    # 토큰 없이 삭제 시도
+    response = unauthorized_client.delete(f"{endpoint}/{grant_id}")
+    
+    # 1. Status Code 검증 (401 또는 403)
+    assert response.status_code in [401, 403], \
+        f"Expected 401 or 403, got {response.status_code}"
