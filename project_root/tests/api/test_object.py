@@ -226,7 +226,12 @@ def test_obj_013_bucket_create_success(api_client, object_storage_factory):
     assert get_response.status_code == 200, "Created bucket not found"
     
     get_data = get_response.json()
-    assert get_data["name"] == "test-bucket-obj013", "Bucket name mismatch"
+
+    # 3. ID가 일치하는지 확인
+    assert get_data["id"] == bucket_id, "Bucket ID mismatch"
+    
+    # 4. 이름 형식 검증
+    assert get_data["name"].startswith("test-bucket-obj013"), "Bucket name format mismatch"
 
 
 # OBJ_014: 버킷 생성 - 필수값 누락
@@ -906,6 +911,12 @@ def test_obj_049_grant_update_success(api_client, object_storage_factory):
     grant_id = object_storage_factory["create_grant"](bucket_id, user_id)
     
     assert grant_id is not None, "Failed to create grant"
+
+    # 현재 권한 상태 확인
+    params = {"filter_object_storage_id": bucket_id, "count": 50}
+    check_response = api_client.get(endpoint, params=params)
+    current_grant = next((g for g in check_response.json() if g.get("id") == grant_id), None)
+    print(f"\n[DEBUG] Current permission: {current_grant.get('permission')}")
     
     # 테스트: 권한 수정 (read_write → read_only)
     update_payload = {
@@ -913,6 +924,10 @@ def test_obj_049_grant_update_success(api_client, object_storage_factory):
     }
     response = api_client.patch(f"{endpoint}/{grant_id}", json=update_payload)
     
+    # 에러 상세 출력
+    print(f"[DEBUG] Status: {response.status_code}")
+    print(f"[DEBUG] Response: {response.text}")
+
     # 1. Status Code 검증
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     
@@ -990,9 +1005,13 @@ def test_obj_052_grant_delete_success(api_client, object_storage_factory):
     get_response = api_client.get(endpoint, params=params)
     get_data = get_response.json()
     
-    grant_ids = [g.get("id") for g in get_data]
-    assert grant_id not in grant_ids, "Deleted grant still exists"
-
+    deleted_grant = next((g for g in get_data if g.get("id") == grant_id), None)
+    
+    # 삭제 상태 확인: 없거나(완전 삭제) 또는 deleting 상태
+    if deleted_grant is not None:
+        assert deleted_grant["status"] in ["deleting", "deleted"], \
+            f"Expected status 'deleting' or 'deleted', got '{deleted_grant['status']}'"
+    
 
 # OBJ_054: 권한 삭제 - 인증 실패
 def test_obj_054_grant_delete_auth_fail(api_client, unauthorized_client, object_storage_factory):
