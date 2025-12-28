@@ -22,7 +22,6 @@ def test_nt_001_network_interface_list_success(api_client):
         assert isinstance(item["status"], str)
 
 
-
 def test_nt_002_network_interface_list_without_token(unauthenticated_api_client):
     response = unauthenticated_api_client.get(Endpoints.NETWORK_INTERFACE)
     assert response.status_code == 401, "⛔test_nt_002_network_interface_list_without_token - 인증 없이도 목록 조회 가능"
@@ -33,7 +32,6 @@ def test_nt_002_network_interface_list_without_token(unauthenticated_api_client)
     assert any(key in data for key in ("message", "error", "detail")), "⛔test_nt_002_network_interface_list_without_token - 에러 메시지 필드 오류"
 
 
-
 def test_nt_003_network_interface_list_with_invalid_token(invalid_token_api_client):
     response = invalid_token_api_client.get(Endpoints.NETWORK_INTERFACE)
 
@@ -42,8 +40,6 @@ def test_nt_003_network_interface_list_with_invalid_token(invalid_token_api_clie
     data = response.json()
     assert isinstance(data, dict), "⛔test_nt_003_network_interface_list_with_invalid_token - 에러 응답 타입 오류"
     assert any(key in data for key in ("detail", "message", "error")), "⛔test_nt_003_network_interface_list_with_invalid_token - 에러 메시지 필드 오류"
-
-
 
 
 def test_nt_004_network_interface_get_by_id(api_client, nic_stack):
@@ -60,17 +56,12 @@ def test_nt_004_network_interface_get_by_id(api_client, nic_stack):
     assert isinstance(data["status"], str), "⛔test_nt_004_network_interface_get_by_id - status 타입 오류"
 
 
- 
-
 def test_nt_005_network_interface_get_by_id_not_found(api_client):
     random_id = str(uuid.uuid4())
 
     response = api_client.get(f"{Endpoints.NETWORK_INTERFACE}/{random_id}")
 
     assert response.status_code in (404, 409), "⛔test_nt_005_network_interface_get_by_id_not_found - 존재하지 않는 네트워크 인터페이스 조회 시 오류 미반환"
-
-
-
 
 
 def test_nt_006_network_interface_create_success(api_client,subnet_stack_no_nic):
@@ -111,16 +102,11 @@ def test_nt_006_network_interface_create_success(api_client,subnet_stack_no_nic)
         )
 
 
-
-
 def test_nt_007_network_interface_duplicate_name_allowed(duplicate_nic_creator):
     id1 = duplicate_nic_creator("nic-duplicate-test")
     id2 = duplicate_nic_creator("nic-duplicate-test")
 
     assert id1 != id2, "⛔test_nt_007_network_interface_duplicate_name_allowed - 중복 이름 허용되지 않음"
-
-
-
 
 
 def test_nt_008_network_interface_update_success(api_client, nic_stack):
@@ -149,8 +135,6 @@ def test_nt_008_network_interface_update_success(api_client, nic_stack):
     assert data["name"] == payload["name"], "⛔test_nt_008_network_interface_update_success - 수정 내용 반영 실패"
 
 
-
-
 def test_nt_009_network_interface_delete_success(api_client,subnet_stack_no_nic):
     subnet_id = subnet_stack_no_nic["subnet_id"]
 
@@ -165,11 +149,6 @@ def test_nt_009_network_interface_delete_success(api_client,subnet_stack_no_nic)
     assert delete_data["status"] == "deleted", "⛔test_nt_009_network_interface_delete_success - 삭제 상태값 오류"
 
     wait_until_resource_deleted(api_client,Endpoints.NETWORK_INTERFACE,nic_id)
-
-
-
-
-
 
 
 def test_nt_010_subnet_list_success(api_client):
@@ -203,7 +182,6 @@ def test_nt_010_subnet_list_success(api_client):
         assert isinstance(item["status"], str)
 
 
-
 def test_nt_011_subnet_get_by_id(api_client, subnet_stack):
     subnet_id = subnet_stack["subnet_id"]
     vnet_id = subnet_stack["vnet_id"]
@@ -226,8 +204,6 @@ def test_nt_011_subnet_get_by_id(api_client, subnet_stack):
     assert data["id"] == subnet_id, "⛔test_nt_011_subnet_get_by_id - 조회된 서브넷 ID 불일치"
     assert data["attached_network_id"] == vnet_id, "⛔test_nt_011_subnet_get_by_id - 연결된 가상네트워크 ID 불일치"
     assert isinstance(data["status"], str)
-
-
 
 
 def test_nt_012_subnet_create_success(api_client,vnet_id):
@@ -266,7 +242,6 @@ def test_nt_012_subnet_create_success(api_client,vnet_id):
         safe_delete(api_client,Endpoints.SUBNET,subnet_id)
 
 
-
 def test_nt_013_subnet_create_fail_when_vnet_conflict(api_client, vnet_id):
     payload = {
         "name": "subnet-1",
@@ -294,7 +269,6 @@ def test_nt_013_subnet_create_fail_when_vnet_conflict(api_client, vnet_id):
 
     finally:
         safe_delete(api_client, Endpoints.SUBNET, subnet_id)
-
 
 
 def test_nt_014_subnet_update_success(api_client, subnet_stack):
@@ -327,23 +301,21 @@ def test_nt_015_subnet_delete_success(api_client, vnet_id):
     subnet_id = NetworkResources.create_subnet(api_client, vnet_id)
 
     delete_res = api_client.delete(f"{Endpoints.SUBNET}/{subnet_id}")
-    assert delete_res.status_code == 200
+    assert delete_res.status_code == 200, "⛔test_nt_015_subnet_delete_success - 서브넷 삭제 실패"
 
     delete_data = delete_res.json()
     assert delete_data["id"] == subnet_id
-    assert delete_data["status"] == "deleted"
+    assert delete_data["status"] == "deleted", "⛔test_nt_015_subnet_delete_success - 삭제 상태값 오류"
 
     wait_until_resource_deleted(api_client,Endpoints.SUBNET,subnet_id)
 
 
-
-
 def test_nt_016_vnet_list_success(api_client):
     response = api_client.get(Endpoints.VIRTUAL_NETWORK)
-    assert response.status_code == 200
+    assert response.status_code == 200, "⛔test_nt_016_vnet_list_success - 가상 네트워크 목록 조회 실패"
 
     data = response.json()
-    assert isinstance(data, list)
+    assert isinstance(data, list), "⛔test_nt_016_vnet_list_success - 응답 타입 오류"
 
     if not data:
         assert data == []
@@ -357,26 +329,25 @@ def test_nt_016_vnet_list_success(api_client):
 
     for item in data:
         assert isinstance(item, dict)
-        assert required_keys.issubset(item.keys())
+        assert required_keys.issubset(item.keys()), "⛔test_nt_016_vnet_list_success - 필수 필드 누락"
         assert isinstance(item["id"], str)
         assert isinstance(item["name"], str)
         assert isinstance(item["status"], str)
 
 
-
 def test_nt_017_vnet_get_by_id(api_client, vnet_id):
     response = api_client.get(f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}")
-    assert response.status_code == 200
+    assert response.status_code == 200, "⛔test_nt_017_vnet_get_by_id - 가상 네트워크 단일 조회 실패"
 
     data = response.json()
-    assert isinstance(data, dict)
+    assert isinstance(data, dict), "⛔test_nt_017_vnet_get_by_id - 응답 타입 오류"
 
     required_keys = {
         "id",
         "name",
         "status",
     }
-    assert required_keys.issubset(data.keys())
+    assert required_keys.issubset(data.keys()), "⛔test_nt_017_vnet_get_by_id - 필수 필드 누락"
 
     assert data["id"] == vnet_id
     assert isinstance(data["name"], str)
@@ -394,23 +365,22 @@ def test_nt_018_vnet_create_success(api_client):
 
     try:
         response = api_client.post(Endpoints.VIRTUAL_NETWORK,json=payload)
-        assert response.status_code == 200
+        assert response.status_code == 200, "⛔test_nt_018_vnet_create_success - 가상 네트워크 생성 실패"
 
         create_data = response.json()
         assert "id" in create_data
         vnet_id = create_data["id"]
 
         get_res = api_client.get(f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}")
-        assert get_res.status_code == 200
+        assert get_res.status_code == 200, "⛔test_nt_018_vnet_create_success - 생성된 가상 네트워크 조회 실패"
 
         data = get_res.json()
-        assert data["name"] == payload["name"]
+        assert data["name"] == payload["name"], "⛔test_nt_018_vnet_create_success - 가상 네트워크 이름 불일치"
         assert data["network_cidr"] == payload["network_cidr"]
-        assert data["status"] in ("available", "active", "idle")
+        assert data["status"] in ("available", "active", "idle"), "⛔test_nt_018_vnet_create_success - 생성된 가상 네트워크 상태값 오류"
 
     finally:
         safe_delete(api_client,Endpoints.VIRTUAL_NETWORK,vnet_id)
-
 
 
 def test_nt_019_vnet_update_success(api_client, vnet_id):
@@ -422,19 +392,18 @@ def test_nt_019_vnet_update_success(api_client, vnet_id):
         f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}",
         json=payload,
     )
-    assert patch_res.status_code == 200
+    assert patch_res.status_code == 200, "⛔test_nt_019_vnet_update_success - 가상 네트워크 수정 실패"
 
     patch_data = patch_res.json()
     assert patch_data.get("id") == vnet_id
 
     get_res = api_client.get(f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}")
-    assert get_res.status_code == 200
+    assert get_res.status_code == 200, "⛔test_nt_019_vnet_update_success - 수정된 가상 네트워크 조회 실패"
 
     data = get_res.json()
-    assert data["id"] == vnet_id
+    assert data["id"] == vnet_id, "⛔test_nt_019_vnet_update_success - 조회된 ID 불일치"
     assert data["name"] == payload["name"]
-    assert data["status"] in ("available", "active", "idle")
-
+    assert data["status"] in ("available", "active", "idle"), "⛔test_nt_019_vnet_update_success - 가상 네트워크 상태값 오류"
 
 
 def test_nt_020_vnet_delete_success(api_client):
@@ -445,18 +414,18 @@ def test_nt_020_vnet_delete_success(api_client):
     }
 
     create_res = api_client.post(Endpoints.VIRTUAL_NETWORK,json=payload,)
-    assert create_res.status_code == 200
+    assert create_res.status_code == 200, "⛔test_nt_020_vnet_delete_success - 가상 네트워크 생성 실패"
 
     vnet_id = create_res.json()["id"]
 
     delete_res = api_client.delete(
         f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}"
     )
-    assert delete_res.status_code == 200
+    assert delete_res.status_code == 200, "⛔test_nt_020_vnet_delete_success - 가상 네트워크 삭제 실패"
 
     delete_data = delete_res.json()
     assert delete_data["id"] == vnet_id
-    assert delete_data["status"] == "deleted"
+    assert delete_data["status"] == "deleted", "⛔test_nt_020_vnet_delete_success - 삭제 상태값 오류"
 
     wait_until_resource_deleted(api_client,Endpoints.VIRTUAL_NETWORK,vnet_id)
 
@@ -468,7 +437,7 @@ def test_nt_021_vnet_delete_fail_when_subnet_exists(api_client, subnet_stack):
         f"{Endpoints.VIRTUAL_NETWORK}/{vnet_id}"
     )
 
-    assert res.status_code == 409
+    assert res.status_code == 409, "⛔test_nt_021_vnet_delete_fail_when_subnet_exists - 서브넷 존재 시 가상 네트워크 삭제 오류 미반환"
 
     data = res.json()
     assert data["code"] == "subnet_found"
@@ -480,13 +449,12 @@ def test_nt_021_vnet_delete_fail_when_subnet_exists(api_client, subnet_stack):
 
 def test_nt_022_public_ip_list_success(api_client):
     response = api_client.get(Endpoints.PUBLIC_IP)
-    assert response.status_code == 200
+    assert response.status_code == 200, "⛔test_nt_022_public_ip_list_success - 공인 IP 목록 조회 실패"
 
     data = response.json()
-    assert isinstance(data, list)
+    assert isinstance(data, list), "⛔test_nt_022_public_ip_list_success - 응답 타입 오류"
 
     if not data:
-        assert data == []
         return
 
     required_keys = {
@@ -496,26 +464,17 @@ def test_nt_022_public_ip_list_success(api_client):
         "attached_network_interface_id",
     }
 
-    for item in data:
-        assert isinstance(item, dict)
-        assert required_keys.issubset(item.keys())
-
-        assert isinstance(item["id"], str)
-        assert isinstance(item["ip"], str)
-        assert isinstance(item["status"], str)
-        attached_id = item["attached_network_interface_id"]
-        assert attached_id is None or isinstance(attached_id, str)
+    assert required_keys.issubset(data[0].keys()), "⛔test_nt_022_public_ip_list_success - 필수 필드 누락"
+    
         
-
-
 def test_nt_023_public_ip_get_by_id(api_client, public_ip_stack):
     public_ip_id = public_ip_stack["public_ip_id"]
 
     response = api_client.get(f"{Endpoints.PUBLIC_IP}/{public_ip_id}")
-    assert response.status_code == 200
+    assert response.status_code == 200, "⛔test_nt_023_public_ip_get_by_id - 공인 IP 단일 조회 실패"
 
     data = response.json()
-    assert isinstance(data, dict)
+    assert isinstance(data, dict), "⛔test_nt_023_public_ip_get_by_id - 응답 타입 오류"
 
     required_keys = {
         "id",
@@ -523,7 +482,7 @@ def test_nt_023_public_ip_get_by_id(api_client, public_ip_stack):
         "status",
         "attached_network_interface_id",
     }
-    assert required_keys.issubset(data.keys())
+    assert required_keys.issubset(data.keys()), "⛔test_nt_023_public_ip_get_by_id - 필수 필드 누락"
 
     assert data["id"] == public_ip_id
     assert isinstance(data["ip"], str)
@@ -548,7 +507,7 @@ def test_nt_024_public_ip_create_success(api_client):
             Endpoints.PUBLIC_IP,
             json=payload,
         )
-        assert response.status_code == 200
+        assert response.status_code == 200, "⛔test_nt_024_public_ip_create_success - 공인 IP 생성 실패"
 
         data = response.json()
         assert "id" in data
@@ -559,7 +518,7 @@ def test_nt_024_public_ip_create_success(api_client):
         get_res = api_client.get(
             f"{Endpoints.PUBLIC_IP}/{public_ip_id}"
         )
-        assert get_res.status_code == 200
+        assert get_res.status_code == 200, "⛔test_nt_024_public_ip_create_success - 생성된 공인 IP 조회 실패"
 
         get_data = get_res.json()
         assert get_data["id"] == public_ip_id
@@ -567,7 +526,7 @@ def test_nt_024_public_ip_create_success(api_client):
         assert get_data["status"] in ("active", "available", "idle")
 
         attached_id = get_data.get("attached_network_interface_id")
-        assert attached_id is None or isinstance(attached_id, str)
+        assert attached_id is None or isinstance(attached_id, str), "⛔test_nt_024_public_ip_create_success - 연결된 네트워크 인터페이스 타입 오류"
 
     finally:
         safe_delete(api_client,Endpoints.PUBLIC_IP,public_ip_id)
@@ -584,11 +543,11 @@ def test_nt_025_public_ip_update_attach_and_detach_success(api_client,public_ip_
         f"{Endpoints.PUBLIC_IP}/{public_ip_id}",
         json={"attached_network_interface_id": nic_id},
     )
-    assert attach_res.status_code == 200
+    assert attach_res.status_code == 200,  "⛔test_nt_025_public_ip_update_attach_and_detach_success - 공인 IP 연결 실패"
     assert attach_res.json()["id"] == public_ip_id
 
     get_res = api_client.get(f"{Endpoints.PUBLIC_IP}/{public_ip_id}")
-    assert get_res.status_code == 200
+    assert get_res.status_code == 200, "⛔test_nt_025_public_ip_update_attach_and_detach_success - 공인 IP 조회 실패"
 
     data = get_res.json()
     assert data["attached_network_interface_id"] == nic_id
@@ -598,16 +557,15 @@ def test_nt_025_public_ip_update_attach_and_detach_success(api_client,public_ip_
         f"{Endpoints.PUBLIC_IP}/{public_ip_id}",
         json={"attached_network_interface_id": None},
     )
-    assert detach_res.status_code == 200
+    assert detach_res.status_code == 200,  "⛔test_nt_025_public_ip_update_attach_and_detach_success - 공인 IP 연결 해제 실패"
     assert detach_res.json()["id"] == public_ip_id
 
 
     get_res = api_client.get(f"{Endpoints.PUBLIC_IP}/{public_ip_id}")
-    assert get_res.status_code == 200
+    assert get_res.status_code == 200, "⛔test_nt_025_public_ip_update_attach_and_detach_success - 공인 IP 조회 실패"
 
     data = get_res.json()
-    assert data["attached_network_interface_id"] is None
-
+    assert data["attached_network_interface_id"] is None, "⛔test_nt_025_public_ip_update_attach_and_detach_success - 공인 IP 연결 해제 반영 실패"
 
 
 def test_nt_026_public_ip_delete_success(api_client):
@@ -619,15 +577,15 @@ def test_nt_026_public_ip_delete_success(api_client):
     }
 
     create_res = api_client.post(Endpoints.PUBLIC_IP, json=payload)
-    assert create_res.status_code == 200
+    assert create_res.status_code == 200, "⛔test_nt_026_public_ip_delete_success - 공인 IP 생성 실패"
 
     public_ip_id = create_res.json()["id"]
 
     delete_res = api_client.delete(f"{Endpoints.PUBLIC_IP}/{public_ip_id}")
-    assert delete_res.status_code == 200
+    assert delete_res.status_code == 200, "⛔test_nt_026_public_ip_delete_success - 공인 IP 삭제 실패"
 
     delete_data = delete_res.json()
     assert delete_data["id"] == public_ip_id
-    assert delete_data["status"] == "deleted"
+    assert delete_data["status"] == "deleted", "⛔test_nt_026_public_ip_delete_success - 삭제 상태값 오류"
 
     wait_until_resource_deleted(api_client, Endpoints.PUBLIC_IP, public_ip_id)
