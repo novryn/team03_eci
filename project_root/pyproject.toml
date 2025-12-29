@@ -1,34 +1,95 @@
+############################################
+# YAML / Config formatting
+############################################
 [tool.yamlfix]
 allow_duplicate_keys = false
 line_length = false
-none_representation = 'null'
+none_representation = "null"
 preserve_quotes = true
 quote_basic_values = false
 
+
+############################################
+# Ruff - Global settings
+############################################
 [tool.ruff]
-line-length = 120 # for lint
+# Team rule: 한 라인 100자 이내
+line-length = 100
+
+# Team rule: 들여쓰기 space 4칸
 indent-width = 4
+
 # target-version = "py311"
 
-[tool.ruff.lint.pycodestyle]
-max-line-length = 120 # for format
 
+############################################
+# Ruff - Lint rules
+############################################
 [tool.ruff.lint]
-# line-length = 120 # don't use in tool.ruff.lint
-# - E: pycodestyle errors (PEP 8 style errors)
-# - F: Pyflakes (logical errors, unused imports, etc.)
-# - I: isort (import sorting)
-# - UP: pyupgrade (suggests syntax upgrades for newer Python versions)
-# - B: flake8-bugbear (likely bugs and design problems)
-select = ["E", "F", "UP", "B"]
+# E  : pycodestyle (기본 스타일)
+# F  : pyflakes (논리 오류)
+# UP : pyupgrade (문법 개선)
+# B  : flake8-bugbear (잠재적 버그)
+# N  : pep8-naming (함수/변수/클래스명 규칙)
+select = ["E", "F", "UP", "B", "N"]
+
 ignore = [
-  # "E501", # Ignore line length errors if desired
-  "F401", # Ignore unused imports
+  "F401",  # pytest fixture import 미사용 허용
+  "N806",  # API 응답 camelCase 변수명 허용
 ]
 
+############################################
+# Ruff - Formatting
+############################################
 [tool.ruff.format]
+# Team rule: 따옴표는 double quote
 quote-style = "double"
-# quote-style = "single"
+
+# Team rule: 들여쓰기 space
 indent-style = "space"
+
+# trailing comma 유지
 skip-magic-trailing-comma = false
+
+# docstring 안의 코드도 포맷
 docstring-code-format = true
+
+
+############################################
+# Team Code Convention (Document Only)
+# 아래 규칙은 Ruff로 강제되지 않음
+############################################
+
+# 1. 테스트 파일명
+#   - test_피처명.py
+#   - 예: test_network.py
+
+# 2. 테스트 함수명
+#   - test_기능약자_tc번호_동사()
+#   - 예: test_nt_001_interface()
+
+# 3. Locator 규칙
+#   - class 아래에 locators 딕셔너리 정의
+#
+#   class NetworkPage:
+#       locators = {
+#           "submit": "...",
+#       }
+
+# 4. 변수명
+#   - 소문자_소문자 (snake_case)
+#   - 예: token_path
+
+# 5. 주석
+#   - "# 설명" 형식 (공백 필수)
+#   - 예: # 토큰 추출
+
+# 6. Assert 작성 규칙
+#   - assert 조건, "출력 메시지"
+#   - 메시지 길이: 50자 이내
+#   - 형식:
+#     "✅ 테스트함수명 - 성공 메시지"
+#     "⛔ 테스트함수명 - 실패 메시지"
+#
+#   예:
+#   assert status == 200, "⛔test_nt_001_interface - 조회 실패"
