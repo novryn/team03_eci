@@ -5,7 +5,8 @@ from tests.api.network.helpers import NetworkResources, ZONE_ID, safe_delete,  w
 
 def test_nt_001_network_interface_list_success(api_client):
     response = api_client.get(Endpoints.NETWORK_INTERFACE)
-    assert response.status_code == 200, "⛔test_nt_001_network_interface_list_success - 네트워크 인터페이스 목록 조회 실패"
+    assert response.status_code == 200, (
+    "⛔test_nt_001_network_interface_list_success - 네트워크 인터페이스 목록 조회 실패")
 
     data = response.json()
 
@@ -24,7 +25,8 @@ def test_nt_001_network_interface_list_success(api_client):
 
 def test_nt_002_network_interface_list_without_token(unauthenticated_api_client):
     response = unauthenticated_api_client.get(Endpoints.NETWORK_INTERFACE)
-    assert response.status_code == 401, "⛔test_nt_002_network_interface_list_without_token - 인증 없이도 목록 조회 가능"
+    assert response.status_code == 401, (
+        "⛔test_nt_002_network_interface_list_without_token - 인증 없이도 목록 조회 가능")
 
     data = response.json()
     assert isinstance(data, dict), "⛔test_nt_002_network_interface_list_without_token - 에러 응답 타입 오류"
