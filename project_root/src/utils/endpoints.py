@@ -5,7 +5,7 @@ class Endpoints:
     #가상머신
     VIRTUAL_MACHINE = f"{BASE_URL}/user/resource/compute/virtual_machine"
     METRIC = f"{BASE_URL}/user/metric/virtual_machine"
-       
+    CLUSTER = f"{BASE_URL}//user/resource/compute/virtual_cluster"   
     @staticmethod
     def metric_url(vm_id, metric_type):
         return f"{Endpoints.METRIC}/{vm_id}/{metric_type}"
@@ -22,14 +22,17 @@ class Endpoints:
     SNAPSHOT = f"{BASE_URL}/user/resource/storage/block_storage/snapshot"
     SCHEDULER = f"{BASE_URL}/user/resource/storage/block_storage/snapshot_scheduler"
     
+    #인프라
     REGION = f"{BASE_URL}/user/region"
     ZONE = f"{BASE_URL}/user/infra/zone"
     INSTANCE_TYPE = f"{BASE_URL}/user/infra/instance_type"
     BLOCK_STORAGE_IMAGE = f"{BASE_URL}/user/infra/block_storage_image"
     
+    #홈
     RESOURCE_USAGE = f"{BASE_URL}/user/organization/resource_usage"
     VM_ALLOCATION = f"{BASE_URL}/user/resource/compute/virtual_machine_allocation"
     NOTICE = f"{BASE_URL}/user/notice"
 
     #병렬파일시스템
     PARALLEL_FILE_SYSTEM = f"{BASE_URL}/user/resource/storage/parallel_file_system"
+
