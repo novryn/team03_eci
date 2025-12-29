@@ -1,3 +1,4 @@
+import time
 import pytest
 from src.utils.endpoints import Endpoints
 from dotenv import load_dotenv
@@ -26,23 +27,31 @@ def get_list(api_client):
 
 # 블록스토리지 생성
 @pytest.fixture
-def create_block_storage(api_client):
+def create_block_storage(api_client,delete_request):
+    created_ids = []
+
     def _create(payload):
         response = api_client.post(
             Endpoints.BLOCK_STORAGE,
             json=payload
         )
-        assert response.status_code == 200
-        return response.json()
-    return _create
+        assert response.status_code == 200, "⛔ 블록스토리지 생성 실패"
+        data = response.json()
+        created_ids.append(data["id"])
+        return data
 
+    yield _create
 
-# 대기
-import time
+    # 테스트 종료 후 생성한 리소스 자동 삭제
+    for storage_id in created_ids:
+        resp = api_client.get(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
+        if resp.status_code == 200:
+            delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
+
 
 @pytest.fixture
 def wait():
-    DEFAULT_TIMEOUT = 60
+    DEFAULT_TIMEOUT = 30
     DEFAULT_INTERVAL = 3
 
     def _wait(condition):
