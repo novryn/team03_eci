@@ -1,7 +1,7 @@
-import requests
+from config import ZONE_ID
 from src.utils.endpoints import Endpoints
 
-ZONE_ID = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
+IMAGE_ID = "9e6454a3-8e45-4f8c-89e7-2b156b239898"
 
 def test_blk_001_block_storage_list(get_list, create_block_storage):
     payload = {
@@ -60,7 +60,7 @@ def test_blk_006_create_image(create_block_storage):
         "zone_id": ZONE_ID,
         "size_gib": 30,
         "dr": False,
-        "image_id": "9e6454a3-8e45-4f8c-89e7-2b156b239898",
+        "image_id": IMAGE_ID,
         "snapshot_id": None
     }
     storage = create_block_storage(payload)
@@ -234,7 +234,7 @@ def test_blk_027_scheduler_list_id(create_snapshot_scheduler,get_list):
     scheduler_list = get_list(f"{Endpoints.SCHEDULER}/{scheduler_id}")
 
     # 검증
-    assert len(scheduler_list) > 0, "⛔ 냅샷 스케줄러 목록이 비어 있음"
+    assert len(scheduler_list) > 0, "⛔ 스냅샷 스케줄러 목록이 비어 있음"
     assert scheduler_list["id"] == scheduler_id,\
         "⛔test_blk027_scheduler_list - 스냅샷 스케줄러 ID 조회 실패"
 
