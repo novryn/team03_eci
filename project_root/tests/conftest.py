@@ -14,19 +14,13 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 
-@pytest.fixture(scope="session")
-def api_client():
-    token = os.getenv("ECI_ACCESS_TOKEN")
-    if not token:
-       raise TokenNotProvidedError("ECI_ACCESS_TOKEN 없음")
-
+@pytest.fixture(scope="session") 
+def api_client(): 
+    token = os.getenv("ECI_ACCESS_TOKEN") 
+    if not token: 
+        raise TokenNotProvidedError("ECI_ACCESS_TOKEN 없음") 
+    
     return APIClient(token)
-
-
-
-@pytest.fixture(scope="session")
-def api_client(access_token):
-    return APIClient(access_token)
 
 
 # 오브젝트 스토리지
