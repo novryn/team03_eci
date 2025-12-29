@@ -8,20 +8,20 @@ ZONE_ID = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
 
 
 
-def wait_until_resource_deleted(api_client,endpoint,resource_id,max_attempts=10):
+def wait_until_resource_deleted(api_client, endpoint, resource_id, max_attempts=10):
     last_response = None
 
-    for attempt in range(1, max_attempts + 1):
+    for _ in range(max_attempts):
         res = api_client.get(f"{endpoint}/{resource_id}")
         last_response = res
 
         if res.status_code == 404:
-            return  
+            return
 
         if res.status_code == 200:
             status = res.json().get("status")
             if status == "deleted":
-                return  
+                return
 
     raise AssertionError(
         f"[Delete not completed]\n"
@@ -53,7 +53,7 @@ def safe_delete(api_client, endpoint, resource_id):
     wait_until_resource_deleted(api_client, endpoint, resource_id)
 
 
-class NetworkResources():
+class NetworkResources:
     @staticmethod
     def create_subnet(api_client, vnet_id):
         resp = api_client.post(
