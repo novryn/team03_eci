@@ -2,6 +2,7 @@ import copy
 import requests
 from src.utils.endpoints import Endpoints
 
+
 # HM_001
 def test_hm_001_resource_usage_success(api_client):
     test_name = "test_hm_001_resource_usage_success"
@@ -20,8 +21,12 @@ def test_hm_001_resource_usage_success(api_client):
     assert "memory" in compute, f"⛔{test_name} - 'compute.memory' 누락"
 
     storage = data["storage"]
-    assert "block_storage_capacity" in storage, f"⛔{test_name} - 'storage.block_storage_capacity' 누락"
-    assert "object_storage_capacity" in storage, f"⛔{test_name} - 'storage.object_storage_capacity' 누락"
+    assert "block_storage_capacity" in storage, (
+        f"⛔{test_name} - 'storage.block_storage_capacity' 누락"
+    )
+    assert "object_storage_capacity" in storage, (
+        f"⛔{test_name} - 'storage.object_storage_capacity' 누락"
+    )
 
 
 # HM_002
@@ -133,4 +138,3 @@ def test_hm_007_notice_list_success(api_client):
 
     if len(data) > 0:
         assert isinstance(data[0], dict), f"⛔{test_name} - 목록의 요소는 dict 형태여야 함"
-
