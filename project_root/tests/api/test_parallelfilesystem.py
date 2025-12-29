@@ -1,5 +1,5 @@
 from src.utils.endpoints import Endpoints
-from tests.api.network.helpers import ZONE_ID
+from config import ZONE_ID
 
 
 

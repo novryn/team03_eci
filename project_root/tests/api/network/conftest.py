@@ -2,7 +2,8 @@ import pytest
 import uuid
 from src.utils.api_client import APIClient
 from src.utils.endpoints import Endpoints
-from tests.api.network.helpers import NetworkResources, ZONE_ID
+from config import ZONE_ID
+from tests.api.network.helpers import NetworkResources
 
 
 ##아예 토큰 없는 클라이언트

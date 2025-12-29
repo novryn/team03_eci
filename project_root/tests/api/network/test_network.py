@@ -79,7 +79,7 @@ def test_nt_005_network_interface_get_by_id_not_found(api_client):
 
 def test_nt_006_network_interface_create_success(api_client,subnet_stack_no_nic):
     payload = {
-        "name": "nic-test",
+        "name": "nic-test-team03",
         "attached_subnet_id": subnet_stack_no_nic["subnet_id"],
         "dr": False,
         "zone_id": ZONE_ID,
@@ -131,7 +131,7 @@ def test_nt_008_network_interface_update_success(api_client, nic_stack):
     nic_id = nic_stack["nic_id"]
 
     payload = {
-        "name": "nic-updated-name"
+        "name": "nic-updated-name-team03"
     }
 
     patch_res = api_client.patch(
@@ -236,7 +236,7 @@ def test_nt_011_subnet_get_by_id(api_client, subnet_stack):
 
 def test_nt_012_subnet_create_success(api_client,vnet_id):
     payload = {
-        "name": "subnet-test",
+        "name": "subnet-test-team03",
         "attached_network_id": vnet_id,
         "purpose": "virtual_machine",
         "network_gw": "192.168.10.1/24",
@@ -309,7 +309,7 @@ def test_nt_014_subnet_update_success(api_client, subnet_stack):
     subnet_id = subnet_stack["subnet_id"]
 
     payload = {
-        "name": "subnet-updated-name"
+        "name": "subnet-updated-name-team03"
     }
 
     patch_res = api_client.patch(
@@ -395,7 +395,7 @@ def test_nt_017_vnet_get_by_id(api_client, vnet_id):
 
 def test_nt_018_vnet_create_success(api_client):
     payload = {
-        "name": "vnet-test",
+        "name": "vnet-test-team03",
         "zone_id": ZONE_ID,
         "network_cidr": "192.168.0.0/16",
     }
@@ -428,7 +428,7 @@ def test_nt_018_vnet_create_success(api_client):
 
 def test_nt_019_vnet_update_success(api_client, vnet_id):
     payload = {
-        "name": "vnet-updated-name"
+        "name": "vnet-updated-name-team03"
     }
 
     patch_res = api_client.patch(
@@ -454,7 +454,7 @@ def test_nt_019_vnet_update_success(api_client, vnet_id):
 
 def test_nt_020_vnet_delete_success(api_client):
     payload = {
-        "name": "vnet-delete-test",
+        "name": "vnet-delete-test-team03",
         "zone_id": ZONE_ID,
         "network_cidr": "192.168.0.0/16",
     }

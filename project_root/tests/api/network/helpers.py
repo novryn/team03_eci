@@ -1,10 +1,9 @@
 import random
 import uuid 
-
+from config import ZONE_ID
 from src.utils.endpoints import Endpoints
 
 
-ZONE_ID = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
 
 
 
