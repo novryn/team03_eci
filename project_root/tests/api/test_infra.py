@@ -4,8 +4,8 @@ from src.utils.endpoints import Endpoints
 
 
 # INF_001
-def test_inf001_region_list_success(api_client):
-    test_name = "test_inf001_region_list_success"
+def test_inf_001_region_list_success(api_client):
+    test_name = "test_inf_001_region_list_success"
 
     response = api_client.get(
         Endpoints.REGION,
@@ -18,12 +18,10 @@ def test_inf001_region_list_success(api_client):
     data = response.json()
     assert isinstance(data, list), f"⛔{test_name} - 응답 오류"
 
-    print(f"✅{test_name} - 조회 성공")
-
 
 # INF_002
-def test_inf002_zone_list_success(api_client):
-    test_name = "test_inf002_zone_list_success"
+def test_inf_002_zone_list_success(api_client):
+    test_name = "test_inf_002_zone_list_success"
 
     response = api_client.get(
         Endpoints.ZONE,
@@ -36,12 +34,11 @@ def test_inf002_zone_list_success(api_client):
     data = response.json()
     assert isinstance(data, list), f"⛔{test_name} - 응답 오류"
 
-    print(f"✅{test_name} - 조회 성공")
 
 
 # INF_003
-def test_inf003_instance_type_list_success(api_client):
-    test_name = "test_inf003_instance_type_list_success"
+def test_inf_003_instance_type_list_success(api_client):
+    test_name = "test_inf_003_instance_type_list_success"
 
     response = api_client.get(
         Endpoints.INSTANCE_TYPE,
@@ -54,12 +51,11 @@ def test_inf003_instance_type_list_success(api_client):
     data = response.json()
     assert isinstance(data, list), f"⛔{test_name} - 응답 오류"
 
-    print(f"✅{test_name} - 조회 성공")
 
 
 # INF_004
-def test_inf004_block_storage_image_list_success(api_client):
-    test_name = "test_inf004_block_storage_image_list_success"
+def test_inf_004_block_storage_image_list_success(api_client):
+    test_name = "test_inf_004_block_storage_image_list_success"
 
     response = api_client.get(
         Endpoints.BLOCK_STORAGE_IMAGE,
@@ -72,12 +68,11 @@ def test_inf004_block_storage_image_list_success(api_client):
     data = response.json()
     assert isinstance(data, list), f"⛔{test_name} - 응답 오류"
 
-    print(f"✅{test_name} - 조회 성공")
 
 
 # INF_005
-def test_inf005_notice_list_success(api_client):
-    test_name = "test_inf005_notice_list_success"
+def test_inf_005_notice_list_success(api_client):
+    test_name = "test_inf_005_notice_list_success"
 
     response = api_client.get(
         Endpoints.NOTICE,
@@ -90,12 +85,10 @@ def test_inf005_notice_list_success(api_client):
     data = response.json()
     assert isinstance(data, list), f"⛔{test_name} - 응답 오류"
 
-    print(f"✅{test_name} - 조회 성공")
-
 
 # INF_006
-def test_inf006_resource_usage_success(api_client):
-    test_name = "test_inf006_resource_usage_success"
+def test_inf_006_resource_usage_success(api_client):
+    test_name = "test_inf_006_resource_usage_success"
 
     response = api_client.get(
         Endpoints.RESOURCE_USAGE,
@@ -112,12 +105,10 @@ def test_inf006_resource_usage_success(api_client):
     else:
         assert len(data) >= 0, f"⛔{test_name} - 데이터 없음"
 
-    print(f"✅{test_name} - 조회 성공")
-
 
 # INF_007
-def test_inf007_resource_usage_no_auth_header_401(api_client):
-    test_name = "test_inf007_resource_usage_no_auth_header_401"
+def test_inf_007_resource_usage_no_auth_header_fail(api_client):
+    test_name = "test_inf_007_resource_usage_no_auth_header_fail"
 
     headers = copy.deepcopy(api_client.base_headers)
     headers.pop("Authorization", None)
@@ -130,12 +121,10 @@ def test_inf007_resource_usage_no_auth_header_401(api_client):
 
     assert response.status_code == 401, f"⛔{test_name} - 401 미반환"
 
-    print(f"✅{test_name} - 조회 실패")
-
 
 # INF_008
-def test_inf008_resource_usage_expired_token_401(api_client):
-    test_name = "test_inf008_resource_usage_expired_token_401"
+def test_inf_008_resource_usage_expired_token_fail(api_client):
+    test_name = "test_inf_008_resource_usage_expired_token_fail"
 
     headers = copy.deepcopy(api_client.base_headers)
     headers["Authorization"] = "Bearer invalid_token"
@@ -148,4 +137,3 @@ def test_inf008_resource_usage_expired_token_401(api_client):
 
     assert response.status_code in [401, 403], f"⛔{test_name} - 401/403 미반환"
 
-    print(f"✅{test_name} - 조회 실패")
