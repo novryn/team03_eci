@@ -1,5 +1,6 @@
 {
   "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
       "source.fixAll": "always",
@@ -7,5 +8,6 @@
     },
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
-  "ruff.nativeServer": "on"
+  "editor.codeActionsOnSaveMode": "always",
+  "ruff.nativeServer": "auto"
 }

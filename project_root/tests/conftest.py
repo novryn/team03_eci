@@ -1,21 +1,23 @@
 import pytest
 import time
+import os
 from src.utils.endpoints import Endpoints
 from dotenv import load_dotenv
-from tests.auth.token_manager import TokenManager
 from src.utils.api_client import APIClient
 import requests
+from src.utils.exceptions import TokenNotProvidedError
 
 load_dotenv()
 
 @pytest.fixture(scope="session")
-def access_token():
-    manager = TokenManager()
-    return manager.get_token()
+def api_client():
+    token = os.getenv("ECI_ACCESS_TOKEN")
+    if not token:
+       raise TokenNotProvidedError("ECI_ACCESS_TOKEN 없음")
 
-@pytest.fixture(scope="session")
-def api_client(access_token):
-    return APIClient(access_token)
+    return APIClient(token)
+
+
 
 
 # 오브젝트 스토리지

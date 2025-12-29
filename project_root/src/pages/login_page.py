@@ -16,17 +16,17 @@ class LoginPage:
         wait_for(
             self.driver,
             lambda d: (
-                d.find_element(By.NAME, "loginId").is_displayed()
-                and d.find_element(By.NAME, "password").is_displayed()
+                d.find_element(*self.EMAIL).is_displayed()
+                and d.find_element(*self.PASSWORD).is_displayed()
             ),
             timeout=30
         )
 
-        email = self.driver.find_element(By.NAME, "loginId")
+        email = self.driver.find_element(*self.EMAIL)
         email.clear()
         email.send_keys(username)
 
-        pwd = self.driver.find_element(By.NAME, "password")
+        pwd = self.driver.find_element(*self.PASSWORD)
         pwd.clear()
         pwd.send_keys(password_value)
 
@@ -36,5 +36,4 @@ class LoginPage:
             timeout=30
         )
 
-        # 🔥 React/MUI 필수
         self.driver.execute_script("arguments[0].click();", submit)
