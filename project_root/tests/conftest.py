@@ -3,9 +3,9 @@ import time
 import logging
 from src.utils.endpoints import Endpoints
 from dotenv import load_dotenv
-from tests.auth.token_manager import TokenManager
 from src.utils.api_client import APIClient
 import requests
+from src.utils.exceptions import TokenNotProvidedError
 
 load_dotenv()
 
@@ -14,9 +14,13 @@ logger = logging.getLogger(__name__)
 
 
 @pytest.fixture(scope="session")
-def access_token():
-    manager = TokenManager()
-    return manager.get_token()
+def api_client():
+    token = os.getenv("ECI_ACCESS_TOKEN")
+    if not token:
+       raise TokenNotProvidedError("ECI_ACCESS_TOKEN 없음")
+
+    return APIClient(token)
+
 
 
 @pytest.fixture(scope="session")

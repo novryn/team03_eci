@@ -1,36 +1,23 @@
 import pytest
-import requests
 import uuid
 from src.utils.api_client import APIClient
 from src.utils.endpoints import Endpoints
-from tests.api.network.helpers import NetworkResources, ZONE_ID
+from config import ZONE_ID
+from tests.api.network.helpers import NetworkResources
+
 
 ##아예 토큰 없는 클라이언트
 
 @pytest.fixture
 def unauthenticated_api_client():
-
-    client = APIClient(access_token="")
-
-    client.base_headers.pop("Authorization", None)
-
-    return client
+    return APIClient(access_token=None)   
 
 
 ##무작위 토큰 사용
 
 @pytest.fixture
-def raw_invalid_token_session():
-
-    session = requests.Session()
-    session.headers.update({
-        "Authorization": "Bearer invalid.random.token",
-        "Content-Type": "application/json",
-    })
-    return session
-
-
-
+def invalid_token_api_client():
+    return APIClient(access_token="invalid.random.token")
 
 
 ##가상 네트워크 생성 및 삭제
@@ -56,8 +43,6 @@ def vnet_id(api_client):
     )
 
 
-
-
 ##서브넷 스택 생성 및 삭제
 
 @pytest.fixture
@@ -76,7 +61,6 @@ def subnet_stack(api_client, vnet_id):
                 f"Subnet delete failed. subnet_id={subnet_id}, "
                 f"status={res.status_code}, body={res.text}"
             )
-
 
 
 ##네트워크 인터페이스용 서브넷 스택 생성 및 삭제
@@ -103,8 +87,6 @@ def subnet_stack_no_nic(api_client, vnet_id):
             )
 
 
-
-
 ##네트워크 인터페이스 스택 생성 및 삭제
 
 @pytest.fixture
@@ -124,7 +106,6 @@ def nic_stack(api_client, vnet_id):
             NetworkResources.delete_network_interface(api_client, nic_id)
         if subnet_id:
             NetworkResources.delete_subnet(api_client, subnet_id)
-
 
 
 ##공인 ip용 네트워크 인터페이스 스택 생성 및 삭제
@@ -159,8 +140,6 @@ def nic_stack_no_public_ip(api_client, vnet_id):
             NetworkResources.delete_subnet(api_client, subnet_id)
 
 
-
-
 ##공인 ip 스택 생성 및 삭제
 
 @pytest.fixture
@@ -185,8 +164,6 @@ def public_ip_stack(api_client, vnet_id):
             NetworkResources.delete_network_interface(api_client, nic_id)
         if subnet_id:
             NetworkResources.delete_subnet(api_client, subnet_id)
-
-
 
 
 ##중복 이름 네트워크 인터페이스 생성 및 삭제
