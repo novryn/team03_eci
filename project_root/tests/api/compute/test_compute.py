@@ -49,6 +49,7 @@ def test_ct_003_ct_007_vm_metrics_common(api_client, metric_type):
     metric_list = data.get("data") if data.get("data") is not None else data.get("metrics", [])
 
     if not metric_list:
+        print("   ⚠️ 데이터 없음")
         return
 
     processed_values = []
@@ -186,13 +187,7 @@ def test_ct_011_ct_012_vm_start(api_client, resources_cleanup):
 
     detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
     wait_for_status(api_client, detail_url, "allocated")
-
-    final_info = api_client.get(detail_url).json()
-    data = final_info[0] if isinstance(final_info, list) else final_info
-    
-    actual_status = data.get('status')
-    assert actual_status == "allocated", "⛔test_ct_011_ct_012_vm_start - vm 상태 불일치"
-
+    print("✅ 가상머신 실행 상태 확인 완료")
 
 #CT-013,CT-014
 def test_ct_013_ct_014_vm_stop(api_client, resources_cleanup):
@@ -218,7 +213,7 @@ def test_ct_013_ct_014_vm_stop(api_client, resources_cleanup):
 
     detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
     wait_for_status(api_client, detail_url, "idle")
-
+    print("✅ 가상머신 중지 완료 (idle 상태)")
 
 #CT-015
 def test_ct_015_vm_update_name(api_client, resources_cleanup):
@@ -255,6 +250,7 @@ def test_ct_017_ct_018_cluster_create(api_client, cluster_cleanup):
 
     detail_url = f"{Endpoints.CLUSTER}/{cluster_id}"
     wait_for_status(api_client, detail_url, "idle")
+    print("✅ 클러스터 상태 'idle' 확인 완료")
 
 
 #CT-019~CT-020

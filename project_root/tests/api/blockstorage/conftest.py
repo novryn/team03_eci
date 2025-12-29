@@ -1,20 +1,22 @@
-import time
 import pytest
+import time
+import os
+from config import ZONE_ID
 from src.utils.endpoints import Endpoints
 from dotenv import load_dotenv
-from tests.auth.token_manager import TokenManager
 from src.utils.api_client import APIClient
+from src.utils.exceptions import TokenNotProvidedError
 
 load_dotenv()
 
 @pytest.fixture(scope="session")
-def access_token():
-    manager = TokenManager()
-    return manager.get_token()
+def api_client():
+    token = os.getenv("ECI_ACCESS_TOKEN")
+    if not token:
+       raise TokenNotProvidedError("ECI_ACCESS_TOKEN 없음")
 
-@pytest.fixture(scope="session")
-def api_client(access_token):
-    return APIClient(access_token)
+    return APIClient(token)
+
 
 # 단순조회
 @pytest.fixture
@@ -52,7 +54,7 @@ def create_block_storage(api_client,delete_request):
 @pytest.fixture
 def wait():
     DEFAULT_TIMEOUT = 30
-    DEFAULT_INTERVAL = 3
+    DEFAULT_INTERVAL = 2
 
     def _wait(condition):
         start_time = time.time()
@@ -105,7 +107,7 @@ def create_snapshot(api_client, create_block_storage, wait, delete_request, get_
     # 1. 블록스토리지 생성
     storage_payload = {
         "name": "team03_for_snapshot",
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": ZONE_ID,
         "size_gib": 10,
         "dr": False,
         "image_id": None,
@@ -125,7 +127,7 @@ def create_snapshot(api_client, create_block_storage, wait, delete_request, get_
     snapshot_payload = {
         "name": "team03_snapshot",
         "block_storage_id": storage_id,
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
+        "zone_id": ZONE_ID
     }
 
     response = api_client.post(
@@ -161,7 +163,7 @@ def create_snapshot(api_client, create_block_storage, wait, delete_request, get_
 def create_snapshot_scheduler(api_client, create_block_storage, wait, delete_request, get_list):
     storage_payload = {
         "name": "team03_for_scheduler",
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": ZONE_ID,
         "size_gib": 10,
         "dr": False,
         "image_id": None,
@@ -178,7 +180,7 @@ def create_snapshot_scheduler(api_client, create_block_storage, wait, delete_req
     )
 
     scheduler_payload = {
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": ZONE_ID,
         "name": "team03_snapshot_scheduler",
         "block_storage_id": storage_id,
         "cron_expression": "2 4 * * *",

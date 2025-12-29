@@ -141,39 +141,41 @@ def resources_cleanup(api_client, create_resources):
             del_res = api_client.delete(vm_url, params={"agreement": True})
             if del_res.status_code in [200, 202, 204]:
                 wait_for_resource_deletion(api_client, vm_url, timeout=180)
+                print("✅ VM 삭제 완료")
+            else:
+                print(f"❌ VM 삭제 최종 실패: {del_res.text}")
        
         if resources.get('storage_id'):
             storage_url = f"{Endpoints.BLOCK_STORAGE}/{resources['storage_id']}"
             api_client.delete(storage_url)
             wait_for_resource_deletion(api_client, storage_url)
-
+            print("✅ 스토리지 삭제 완료")
 
         if resources.get('pip_id'):
             pip_url = f"{Endpoints.PUBLIC_IP}/{resources['pip_id']}"
             api_client.delete(pip_url)
             wait_for_resource_deletion(api_client, pip_url)
-
+            print("✅ 공인 IP 삭제 완료")
 
         if resources.get('nic_id'):
             nic_url = f"{Endpoints.NETWORK_INTERFACE}/{resources['nic_id']}"
             api_client.delete(nic_url)
             wait_for_resource_deletion(api_client, nic_url)
-
+            print("✅ NIC 삭제 완료")
 
         if resources.get('subnet_id'):
             subnet_url = f"{Endpoints.SUBNET}/{resources['subnet_id']}"
             api_client.delete(subnet_url)
             wait_for_resource_deletion(api_client, subnet_url)
-
+            print("✅ 서브넷 삭제 완료")
 
         if resources.get('vnet_id'):
             vnet_url = f"{Endpoints.VIRTUAL_NETWORK}/{resources['vnet_id']}"
             api_client.delete(vnet_url)
             wait_for_resource_deletion(api_client, vnet_url)
-
-    except Exception:
-        pass
-
+            print("✅ 가상 네트워크 삭제 완료")
+    except Exception as e:
+        print(f"❌ 삭제 도중 오류 발생: {e}")
 
 @pytest.fixture(scope="module")
 def cluster_cleanup(api_client):
@@ -187,3 +189,4 @@ def cluster_cleanup(api_client):
         
         api_client.delete(cluster_url)        
         wait_for_resource_deletion(api_client, cluster_url)
+        print("✅ 가상 클러스터 삭제 완료")
