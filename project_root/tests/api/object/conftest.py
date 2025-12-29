@@ -172,12 +172,23 @@ def object_storage_factory(api_client, worker_id="master"):
 
     yield factory
 
-    # 테스트 후 자동 정리 (역순으로)
+    # 테스트 후 자동 정리 (역순으로!)
     # 1. 권한 먼저 삭제
     for grant_id in created["grants"]:
         try:
             logger.info(f"Deleting grant: {grant_id}")
             api_client.delete(f"{endpoint}/user_grant/{grant_id}")
+
+            # 삭제 완료 대기 (최대 10초)
+            for i in range(10):
+                check_response = api_client.get(f"{endpoint}/user_grant/{grant_id}")
+                if check_response.status_code == 404:
+                    logger.info(f"Grant {grant_id} deleted successfully")
+                    break
+                time.sleep(1)
+            else:
+                logger.warning(f"Grant {grant_id} deletion timeout")
+
         except Exception as e:
             logger.warning(f"Failed to delete grant {grant_id}: {e}")
 
@@ -186,6 +197,17 @@ def object_storage_factory(api_client, worker_id="master"):
         try:
             logger.info(f"Deleting bucket: {bucket_id}")
             api_client.delete(f"{endpoint}/{bucket_id}")
+
+            # 삭제 완료 대기 (최대 10초)
+            for i in range(10):
+                check_response = api_client.get(f"{endpoint}/{bucket_id}")
+                if check_response.status_code == 404:
+                    logger.info(f"Bucket {bucket_id} deleted successfully")
+                    break
+                time.sleep(1)
+            else:
+                logger.warning(f"Bucket {bucket_id} deletion timeout")
+
         except Exception as e:
             logger.warning(f"Failed to delete bucket {bucket_id}: {e}")
 
@@ -194,5 +216,16 @@ def object_storage_factory(api_client, worker_id="master"):
         try:
             logger.info(f"Deleting user: {user_id}")
             api_client.delete(f"{endpoint}/user/{user_id}")
+
+            # 삭제 완료 대기 (최대 10초)
+            for i in range(10):
+                check_response = api_client.get(f"{endpoint}/user/{user_id}")
+                if check_response.status_code == 404:
+                    logger.info(f"User {user_id} deleted successfully")
+                    break
+                time.sleep(1)
+            else:
+                logger.warning(f"User {user_id} deletion timeout")
+
         except Exception as e:
             logger.warning(f"Failed to delete user {user_id}: {e}")
