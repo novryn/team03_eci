@@ -1,3 +1,4 @@
+import time
 import pytest
 from src.utils.endpoints import Endpoints
 from dotenv import load_dotenv
@@ -48,12 +49,9 @@ def create_block_storage(api_client,delete_request):
             delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
 
 
-# 대기
-import time
-
 @pytest.fixture
 def wait():
-    DEFAULT_TIMEOUT = 60
+    DEFAULT_TIMEOUT = 30
     DEFAULT_INTERVAL = 3
 
     def _wait(condition):
