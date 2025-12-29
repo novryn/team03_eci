@@ -17,6 +17,7 @@ def get_common_metric_params(minutes_ago=60):
         "agg_time_window": 3600
     }
 
+
 def wait_for_status(api_client, url, target_status, timeout=120, interval=3):
     start_time = time.time()
     while time.time() - start_time < timeout:
@@ -29,6 +30,7 @@ def wait_for_status(api_client, url, target_status, timeout=120, interval=3):
                 return data
         time.sleep(interval)
     raise TimeoutError(f"상태 변경 대기 시간 초과: {url}")
+
 
 def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
 
@@ -46,6 +48,7 @@ def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
         
         time.sleep(interval)
     raise TimeoutError(f"리소스 삭제 대기 시간 초과: {url}")
+
 
 @pytest.fixture(scope="module")
 def create_resources(api_client):
@@ -115,6 +118,7 @@ def create_resources(api_client):
             resources['nic_id'] = nic_res.json().get('id')
 
     return resources
+
 
 @pytest.fixture(scope="module")
 def resources_cleanup(api_client, create_resources):
