@@ -57,7 +57,23 @@ def object_storage_factory(api_client, worker_id="master"):
             
             bucket_id = response.json()["id"]
             created["buckets"].append(bucket_id)
-            logger.info(f"Bucket created successfully: {bucket_id}")
+            
+            # 버킷 활성화 대기 (최대 30초)
+            logger.info(f"Waiting for bucket {bucket_id} to be activated...")
+            for i in range(30):
+                check_response = api_client.get(f"{endpoint}/{bucket_id}")
+                if check_response.status_code == 200:
+                    bucket_data = check_response.json()
+                    status = bucket_data.get("status")
+                    logger.debug(f"Bucket status: {status} (attempt {i+1})")
+                    
+                    if status == "activated":
+                        logger.info(f"Bucket {bucket_id} activated successfully")
+                        return bucket_id
+                
+                time.sleep(1)
+            
+            logger.warning(f"Bucket {bucket_id} not activated after 30 seconds, status: {bucket_data.get('status')}")
             return bucket_id
             
         except Exception as e:
@@ -167,7 +183,7 @@ def object_storage_factory(api_client, worker_id="master"):
     
     yield factory
     
-    # 테스트 후 자동 정리 (역순)
+    # 테스트 후 자동 정리 (역순으로!)
     # 1. 권한 먼저 삭제
     for grant_id in created["grants"]:
         try:
