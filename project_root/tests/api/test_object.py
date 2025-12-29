@@ -706,7 +706,7 @@ def test_obj_038_user_grants_empty(api_client, object_storage_factory):
     
     # 2. 빈 배열 검증
     data = response.json()
-    assert isinstance(data, list), f"Response must be list"
+    assert isinstance(data, list), "Response must be list"
     assert len(data) == 0, f"Expected empty array, got {len(data)} items"
 
 
