@@ -371,7 +371,7 @@ def test_obj_020_bucket_grants_empty(api_client, object_storage_factory):
     
     data = response.json()
     assert isinstance(data, list), (
-        f"⛔test_obj_020_bucket_grants_empty - Response must be list"
+    f"⛔test_obj_020_bucket_grants_empty - Response must be list, got {type(data).__name__}"
     )
     assert len(data) == 0, (
         f"⛔test_obj_020_bucket_grants_empty - Expected empty array, got {len(data)} items"
