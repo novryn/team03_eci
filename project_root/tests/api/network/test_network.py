@@ -5,11 +5,11 @@ from tests.api.network.helpers import NetworkResources, ZONE_ID, safe_delete,  w
 
 def test_nt_001_network_interface_list_success(api_client):
     response = api_client.get(Endpoints.NETWORK_INTERFACE)
-    assert response.status_code == 200
+    assert response.status_code == 200, "⛔test_nt_001_network_interface_list_success - 네트워크 인터페이스 목록 조회 실패"
 
     data = response.json()
 
-    assert isinstance(data, list)
+    assert isinstance(data, list), "⛔test_nt_001_network_interface_list_success - 응답 타입 오류"
 
     if not data:
         assert data == []
@@ -18,30 +18,30 @@ def test_nt_001_network_interface_list_success(api_client):
     required_keys = {"id", "name", "status"}
 
     for item in data:
-        assert isinstance(item, dict)
-        assert required_keys.issubset(item.keys())
+        assert required_keys.issubset(item.keys()), "⛔test_nt_001_network_interface_list_success - 필수 필드 누락"
         assert isinstance(item["status"], str)
+
 
 
 def test_nt_002_network_interface_list_without_token(unauthenticated_api_client):
     response = unauthenticated_api_client.get(Endpoints.NETWORK_INTERFACE)
-    assert response.status_code == 401
+    assert response.status_code == 401, "⛔test_nt_002_network_interface_list_without_token - 인증 없이도 목록 조회 가능"
 
     data = response.json()
-    assert isinstance(data, dict)
+    assert isinstance(data, dict), "⛔test_nt_002_network_interface_list_without_token - 에러 응답 타입 오류"
 
-    assert any(key in data for key in ("message", "error", "detail"))
+    assert any(key in data for key in ("message", "error", "detail")), "⛔test_nt_002_network_interface_list_without_token - 에러 메시지 필드 오류"
 
 
 
 def test_nt_003_network_interface_list_with_invalid_token(raw_invalid_token_session):
     response = raw_invalid_token_session.get(Endpoints.NETWORK_INTERFACE)
 
-    assert response.status_code in (401, 403)
+    assert response.status_code in (401, 403), "⛔test_nt_003_network_interface_list_with_invalid_token - 유효하지 않은 토큰 오류 미반환"
 
     data = response.json()
-    assert isinstance(data, dict)
-    assert any(key in data for key in ("detail", "message", "error"))
+    assert isinstance(data, dict), "⛔test_nt_003_network_interface_list_with_invalid_token - 에러 응답 타입 오류"
+    assert any(key in data for key in ("detail", "message", "error")), "⛔test_nt_003_network_interface_list_with_invalid_token - 에러 메시지 필드 오류"
 
 
 
@@ -50,13 +50,15 @@ def test_nt_004_network_interface_get_by_id(api_client, nic_stack):
     nic_id = nic_stack["nic_id"]
 
     response = api_client.get(f"{Endpoints.NETWORK_INTERFACE}/{nic_id}")
-    assert response.status_code == 200
+    assert response.status_code == 200, "⛔test_nt_004_network_interface_get_by_id - 네트워크 인터페이스 단건 조회 실패"
 
     data = response.json()
     assert isinstance(data, dict)
     assert isinstance(data.get("id"), str)
-    assert data.get("id") == nic_id
+    assert data.get("id") == nic_id, "⛔test_nt_004_network_interface_get_by_id - 조회된 ID 불일치"
     assert "status" in data
+    assert isinstance(data["status"], str), "⛔test_nt_004_network_interface_get_by_id - status 타입 오류"
+
 
  
 
@@ -65,16 +67,13 @@ def test_nt_005_network_interface_get_by_id_not_found(api_client):
 
     response = api_client.get(f"{Endpoints.NETWORK_INTERFACE}/{random_id}")
 
-    assert response.status_code in (404, 409)
+    assert response.status_code in (404, 409), "⛔test_nt_005_network_interface_get_by_id_not_found - 존재하지 않는 네트워크 인터페이스 조회 시 오류 미반환"
 
 
 
 
 
-def test_nt_006_network_interface_create_success(
-    api_client,
-    subnet_stack_no_nic,
-):
+def test_nt_006_network_interface_create_success(api_client,subnet_stack_no_nic):
     payload = {
         "name": "nic-test",
         "attached_subnet_id": subnet_stack_no_nic["subnet_id"],
@@ -89,7 +88,7 @@ def test_nt_006_network_interface_create_success(
             Endpoints.NETWORK_INTERFACE,
             json=payload,
         )
-        assert response.status_code == 200
+        assert response.status_code == 200, "⛔test_nt_006_network_interface_create_success - 네트워크 인터페이스 생성 실패"
 
         data = response.json()
         assert "id" in data
@@ -99,10 +98,10 @@ def test_nt_006_network_interface_create_success(
         get_res = api_client.get(
             f"{Endpoints.NETWORK_INTERFACE}/{nic_id}"
         )
-        assert get_res.status_code == 200
+        assert get_res.status_code == 200, "⛔test_nt_006_network_interface_create_success - 생성된 네트워크 인터페이스 조회 실패"
 
         get_data = get_res.json()
-        assert get_data["attached_subnet_id"] == payload["attached_subnet_id"]
+        assert get_data["attached_subnet_id"] == payload["attached_subnet_id"], "⛔test_nt_006_network_interface_create_success - 생성된 네트워크 인터페이스의 서브넷 ID 불일치"
 
     finally:
         safe_delete(
@@ -118,7 +117,7 @@ def test_nt_007_network_interface_duplicate_name_allowed(duplicate_nic_creator):
     id1 = duplicate_nic_creator("nic-duplicate-test")
     id2 = duplicate_nic_creator("nic-duplicate-test")
 
-    assert id1 != id2
+    assert id1 != id2, "⛔test_nt_007_network_interface_duplicate_name_allowed - 중복 이름 허용되지 않음"
 
 
 
@@ -135,10 +134,10 @@ def test_nt_008_network_interface_update_success(api_client, nic_stack):
         f"{Endpoints.NETWORK_INTERFACE}/{nic_id}",
         json=payload,
     )
-    assert patch_res.status_code == 200
+    assert patch_res.status_code == 200, "⛔test_nt_008_network_interface_update_success - 네트워크 인터페이스 업데이트 실패"
 
     patch_data = patch_res.json()
-    assert patch_data.get("id") == nic_id
+    assert patch_data.get("id") == nic_id, "⛔test_nt_008_network_interface_update_success - 수정된 ID 불일치"
 
     get_res = api_client.get(
         f"{Endpoints.NETWORK_INTERFACE}/{nic_id}"
@@ -147,7 +146,7 @@ def test_nt_008_network_interface_update_success(api_client, nic_stack):
 
     data = get_res.json()
     assert data["id"] == nic_id
-    assert data["name"] == payload["name"]
+    assert data["name"] == payload["name"], "⛔test_nt_008_network_interface_update_success - 수정 내용 반영 실패"
 
 
 
@@ -574,18 +573,32 @@ def test_nt_024_public_ip_create_success(api_client):
 
 
 
-def test_nt_025_public_ip_update_success(api_client, public_ip_stack):       
-
+def test_nt_025_public_ip_update_attach_and_detach_success(api_client,public_ip_stack):
     public_ip_id = public_ip_stack["public_ip_id"]
+    nic_id = public_ip_stack["nic_id"]
 
-    patch_res = api_client.patch(
+
+    attach_res = api_client.patch(
+        f"{Endpoints.PUBLIC_IP}/{public_ip_id}",
+        json={"attached_network_interface_id": nic_id},
+    )
+    assert attach_res.status_code == 200
+    assert attach_res.json()["id"] == public_ip_id
+
+    get_res = api_client.get(f"{Endpoints.PUBLIC_IP}/{public_ip_id}")
+    assert get_res.status_code == 200
+
+    data = get_res.json()
+    assert data["attached_network_interface_id"] == nic_id
+
+
+    detach_res = api_client.patch(
         f"{Endpoints.PUBLIC_IP}/{public_ip_id}",
         json={"attached_network_interface_id": None},
     )
-    assert patch_res.status_code == 200
+    assert detach_res.status_code == 200
+    assert detach_res.json()["id"] == public_ip_id
 
-    patch_data = patch_res.json()
-    assert patch_data["id"] == public_ip_id
 
     get_res = api_client.get(f"{Endpoints.PUBLIC_IP}/{public_ip_id}")
     assert get_res.status_code == 200

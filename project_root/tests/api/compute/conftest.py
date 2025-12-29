@@ -2,6 +2,18 @@ import pytest
 import time
 from src.utils.endpoints import Endpoints
 
+def wait_for_status(api_client, url, target_status, timeout=120, interval=3):
+    start_time = time.time()
+    while time.time() - start_time < timeout:
+        response = api_client.get(url)
+        if response.status_code == 200:
+            data = response.json()
+            data = data[0] if isinstance(data, list) else data
+            
+            if data.get('status') == target_status:
+                return data
+        time.sleep(interval)
+    raise TimeoutError(f"상태 변경 대기 시간 초과: {url}")
 
 def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
 
@@ -20,7 +32,7 @@ def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
         time.sleep(interval)
     raise TimeoutError(f"리소스 삭제 대기 시간 초과: {url}")
 
-@pytest.fixture(scope="function")
+@pytest.fixture(scope="module")
 def create_resources(api_client):
     resources = {
         "vnet_id": None,
@@ -89,8 +101,8 @@ def create_resources(api_client):
 
     return resources
 
-@pytest.fixture(scope="function")
-def resourses_context(api_client, create_resources):
+@pytest.fixture(scope="module")
+def resources_cleanup(api_client, create_resources):
     resources = create_resources
 
     yield resources
@@ -146,3 +158,18 @@ def resourses_context(api_client, create_resources):
             print(f"✅ 가상 네트워크 삭제 완료")
     except Exception as e:
         print(f"❌ 삭제 도중 오류 발생: {e}")
+
+@pytest.fixture(scope="module")
+def cluster_cleanup(api_client):
+    resources = {"cluster_id": None}
+    
+    yield resources
+
+    if resources.get('cluster_id'):
+        cluster_id = resources['cluster_id']
+        cluster_url = f"{Endpoints.CLUSTER}/{cluster_id}"
+        
+        api_client.delete(cluster_url)
+        
+        wait_for_resource_deletion(api_client, cluster_url)
+        print(f"✅ 가상 클러스터 삭제 완료")

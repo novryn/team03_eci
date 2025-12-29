@@ -26,15 +26,26 @@ def get_list(api_client):
 
 # 블록스토리지 생성
 @pytest.fixture
-def create_block_storage(api_client):
+def create_block_storage(api_client,delete_request):
+    created_ids = []
+
     def _create(payload):
         response = api_client.post(
             Endpoints.BLOCK_STORAGE,
             json=payload
         )
-        assert response.status_code == 200
-        return response.json()
-    return _create
+        assert response.status_code == 200, "⛔ 블록스토리지 생성 실패"
+        data = response.json()
+        created_ids.append(data["id"])
+        return data
+
+    yield _create
+
+    # 테스트 종료 후 생성한 리소스 자동 삭제
+    for storage_id in created_ids:
+        resp = api_client.get(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
+        if resp.status_code == 200:
+            delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
 
 
 # 대기
@@ -135,13 +146,69 @@ def create_snapshot(api_client, create_block_storage, wait, delete_request, get_
 
     # 리소스 정리
     snapshot_id = snapshot["snapshot"]["id"]
+    resp = api_client.get(f"{Endpoints.SNAPSHOT}/{snapshot_id}")
+    if resp.status_code == 200:
+        delete_request(f"{Endpoints.SNAPSHOT}/{snapshot_id}")
+        
+        wait(
+            lambda: get_list(
+                f"{Endpoints.SNAPSHOT}/{snapshot_id}"
+            ).get("status") == "deleted"
+        )
 
-    delete_request(f"{Endpoints.SNAPSHOT}/{snapshot_id}")
+        delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
+
+
+@pytest.fixture
+def create_snapshot_scheduler(api_client, create_block_storage, wait, delete_request, get_list):
+    storage_payload = {
+        "name": "team03_for_scheduler",
+        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "size_gib": 10,
+        "dr": False,
+        "image_id": None,
+        "snapshot_id": None
+    }
+
+    storage = create_block_storage(storage_payload)
+    storage_id = storage["id"]
 
     wait(
-        lambda: get_list(
-            f"{Endpoints.SNAPSHOT}/{snapshot_id}"
-        ).get("status") == "deleted"
+        lambda: api_client.get(
+            f"{Endpoints.BLOCK_STORAGE}/{storage_id}"
+        ).json()["status"] == "prepared"
     )
 
-    delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
+    scheduler_payload = {
+        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "name": "team03_snapshot_scheduler",
+        "block_storage_id": storage_id,
+        "cron_expression": "2 4 * * *",
+        "max_snapshots": 7
+    }
+
+    response = api_client.post(
+        Endpoints.SCHEDULER,
+        json=scheduler_payload
+    )
+    assert response.status_code == 200
+
+    scheduler = {
+        "scheduler": response.json(),
+        "block_storage_id": storage_id
+    }
+
+    yield scheduler
+
+    scheduler_id = scheduler["scheduler"]["id"]
+    resp = api_client.get(f"{Endpoints.SCHEDULER}/{scheduler_id}")
+
+    if resp.status_code == 200:
+        delete_request(f"{Endpoints.SCHEDULER}/{scheduler_id}")
+        wait(
+            lambda: get_list(
+                f"{Endpoints.SCHEDULER}/{scheduler_id}"
+            ).get("status") == "deleted"
+        )
+        delete_request(f"{Endpoints.BLOCK_STORAGE}/{storage_id}")
+   

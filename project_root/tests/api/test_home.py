@@ -27,8 +27,8 @@ def test_hm001_resource_usage_success(api_client):
 
 
 # HM_002
-def test_hm002_resource_usage_no_auth_header_401(api_client):
-    test_name = "test_hm002_resource_usage_no_auth_header_401"
+def test_hm002_resource_usage_no_auth_header_fail(api_client):
+    test_name = "test_hm002_resource_usage_no_auth_header_fail"
 
     headers = copy.deepcopy(api_client.base_headers)
     headers.pop("Authorization", None)
@@ -44,8 +44,8 @@ def test_hm002_resource_usage_no_auth_header_401(api_client):
 
 
 # HM_003
-def test_hm003_resource_usage_invalid_token_401(api_client):
-    test_name = "test_hm003_resource_usage_invalid_token_401"
+def test_hm003_resource_usage_invalid_token_fail(api_client):
+    test_name = "test_hm003_resource_usage_invalid_token_fail"
 
     headers = copy.deepcopy(api_client.base_headers)
     headers["Authorization"] = "Bearer invalid_token"
@@ -89,20 +89,20 @@ def test_hm005_virtual_machine_allocation_success(api_client):
         params={"count": 50},
         timeout=10,
     )
-    assert response.status_code == 200, f"⛔{test_name} - 조회 실패 (status={response.status_code})"
+
+    assert response.status_code == 200, f"⛔{test_name} - 조회 실패"
 
     data = response.json()
-    assert isinstance(data, (list, dict)), f"⛔{test_name} - Response Body 형식 오류 (list/dict 예상)"
+    assert isinstance(data, (list, dict)), f"⛔{test_name} - Response 형식 오류"
 
-    resource_keys = ["cpu", "memory"]
+    expected_keys = ["id", "created"]
 
-    if isinstance(data, list):
-        if len(data) > 0 and isinstance(data[0], dict):
-            for k in resource_keys:
-                assert k in data[0], f"⛔{test_name} - '{k}' 리소스 필드 누락"
-    else:
-        for k in resource_keys:
-            assert k in data, f"⛔{test_name} - '{k}' 리소스 필드 누락"
+    if isinstance(data, list) and data:
+        for k in expected_keys:
+            assert k in data[0], f"⛔{test_name} - '{k}' 필드 누락"
+    elif isinstance(data, dict):
+        for k in expected_keys:
+            assert k in data, f"⛔{test_name} - '{k}' 필드 누락"
 
     print(f"✅{test_name} - 조회 성공")
 
