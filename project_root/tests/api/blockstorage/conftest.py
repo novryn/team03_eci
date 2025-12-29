@@ -51,7 +51,7 @@ def create_block_storage(api_client,delete_request):
 
 @pytest.fixture
 def wait():
-    DEFAULT_TIMEOUT = 60
+    DEFAULT_TIMEOUT = 30
     DEFAULT_INTERVAL = 3
 
     def _wait(condition):
