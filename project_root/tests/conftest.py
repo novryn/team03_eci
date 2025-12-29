@@ -1,11 +1,11 @@
 import pytest
 import time
 import logging
+import os
+import requests
 from src.utils.endpoints import Endpoints
 from dotenv import load_dotenv
 from src.utils.api_client import APIClient
-import requests
-import os
 from src.utils.exceptions import TokenNotProvidedError
 
 load_dotenv()
