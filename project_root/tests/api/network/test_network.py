@@ -532,8 +532,6 @@ def test_nt_024_public_ip_create_success(api_client):
         safe_delete(api_client,Endpoints.PUBLIC_IP,public_ip_id)
 
 
-
-
 def test_nt_025_public_ip_update_attach_and_detach_success(api_client,public_ip_stack):
     public_ip_id = public_ip_stack["public_ip_id"]
     nic_id = public_ip_stack["nic_id"]

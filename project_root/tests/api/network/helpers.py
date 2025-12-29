@@ -33,8 +33,6 @@ def wait_until_resource_deleted(api_client,endpoint,resource_id,max_attempts=10)
     )
 
 
-
-
 def safe_delete(api_client, endpoint, resource_id):
     if not resource_id:
         return
@@ -55,7 +53,6 @@ def safe_delete(api_client, endpoint, resource_id):
     wait_until_resource_deleted(api_client, endpoint, resource_id)
 
 
-
 class NetworkResources():
     @staticmethod
     def create_subnet(api_client, vnet_id):
@@ -72,10 +69,12 @@ class NetworkResources():
         assert resp.status_code == 200, resp.text
         return resp.json()["id"]
 
+
     @staticmethod
     def delete_subnet(api_client, subnet_id):
         resp = api_client.delete(f"{Endpoints.SUBNET}/{subnet_id}")
         assert resp.status_code in (200, 204), resp.text
+
 
     @staticmethod
     def create_network_interface(api_client, subnet_id):
@@ -90,6 +89,7 @@ class NetworkResources():
         )
         assert resp.status_code == 200, resp.text
         return resp.json()["id"]
+
 
     @staticmethod
     def delete_network_interface(api_client, nic_id):
@@ -110,6 +110,7 @@ class NetworkResources():
         )
         assert resp.status_code == 200, resp.text
         return resp.json()["id"]
+
 
     @staticmethod
     def delete_public_ip(api_client, public_ip_id):
