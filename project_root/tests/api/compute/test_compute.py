@@ -56,7 +56,7 @@ def test_ct003_ct007_vm_metrics_common(api_client, metric_type):
     print(f"\n📊 [{metric_type.upper()}] 리포트")
 
     if not metric_list:
-        print(f"   ⚠️ 데이터 없음")
+        print("   ⚠️ 데이터 없음")
         return
 
     processed_values = []
@@ -191,7 +191,7 @@ def test_vm_start(api_client, resources_cleanup):
     detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
 
     wait_for_status(api_client, detail_url, "allocated")
-    print(f"✅ 가상머신 실행 상태 확인 완료")
+    print("✅ 가상머신 실행 상태 확인 완료")
 
 #CT-013,CT-014
 def test_vm_stop(api_client, resources_cleanup):
@@ -216,7 +216,7 @@ def test_vm_stop(api_client, resources_cleanup):
 
     detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
     wait_for_status(api_client, detail_url, "idle")
-    print(f"✅ 가상머신 중지 완료 (idle 상태)")
+    print("✅ 가상머신 중지 완료 (idle 상태)")
 
 #CT-015
 def test_vm_update_name(api_client, resources_cleanup):
@@ -254,7 +254,7 @@ def test_cluster_create(api_client, cluster_cleanup):
 
     detail_url = f"{Endpoints.CLUSTER}/{cluster_id}"
     wait_for_status(api_client, detail_url, "idle")
-    print(f"✅ 클러스터 상태 'idle' 확인 완료")
+    print("✅ 클러스터 상태 'idle' 확인 완료")
 
 #CT-019~CT-021
 def test_cluster_list_validation(api_client, cluster_cleanup):

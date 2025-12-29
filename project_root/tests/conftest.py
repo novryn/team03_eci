@@ -87,7 +87,7 @@ def object_storage_factory(api_client):
                 print(f"[DEBUG] User status: {status} (attempt {i+1})")
                 
                 if status == "activated":
-                    print(f"[DEBUG] User activated!")
+                    print("[DEBUG] User activated!")
                     return user_id
             
             time.sleep(1)
@@ -97,7 +97,7 @@ def object_storage_factory(api_client):
     
     def create_grant(bucket_id, user_id):
         if not bucket_id or not user_id:
-            print(f"[ERROR] bucket_id or user_id is None!")
+            print("[ERROR] bucket_id or user_id is None!")
             return None
         
         payload = {
@@ -132,7 +132,7 @@ def object_storage_factory(api_client):
     for grant_id in created["grants"]:
         try:
             api_client.delete(f"{endpoint}/user_grant/{grant_id}")
-        except:
+        except :
             pass
     
     # 2. 버킷 삭제

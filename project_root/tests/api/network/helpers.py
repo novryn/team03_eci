@@ -62,7 +62,7 @@ def safe_delete(api_client, endpoint, resource_id):
 
 
 
-class NetworkResources():
+class NetworkResources:
     @staticmethod
     def create_subnet(api_client, vnet_id):
         resp = api_client.post(
