@@ -110,7 +110,7 @@ def test_inf_006_resource_usage_success(api_client):
 def test_inf_007_resource_usage_no_auth_header_fail(api_client):
     test_name = "test_inf_007_resource_usage_no_auth_header_fail"
 
-    headers = copy.deepcopy(api_client.base_headers)
+    headers = api_client._headers()
     headers.pop("Authorization", None)
 
     response = requests.get(
@@ -126,7 +126,7 @@ def test_inf_007_resource_usage_no_auth_header_fail(api_client):
 def test_inf_008_resource_usage_expired_token_fail(api_client):
     test_name = "test_inf_008_resource_usage_expired_token_fail"
 
-    headers = copy.deepcopy(api_client.base_headers)
+    headers = api_client._headers()
     headers["Authorization"] = "Bearer invalid_token"
 
     response = requests.get(
@@ -136,4 +136,3 @@ def test_inf_008_resource_usage_expired_token_fail(api_client):
     )
 
     assert response.status_code in [401, 403], f"⛔{test_name} - 401/403 미반환"
-
