@@ -1,6 +1,22 @@
 import pytest
 import time
 from src.utils.endpoints import Endpoints
+from datetime import datetime, UTC, timedelta
+
+def get_common_metric_params(minutes_ago=60):
+
+    now = datetime.now(UTC)
+    past = now - timedelta(minutes=minutes_ago)
+    
+    return {
+        "created_min": past.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+        "created_max": now.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+        "created_min_op": "ge",
+        "created_max_op": "le",
+        "agg": "avg",
+        "agg_time_window": 3600
+    }
+
 
 def wait_for_status(api_client, url, target_status, timeout=120, interval=3):
     start_time = time.time()
@@ -15,6 +31,7 @@ def wait_for_status(api_client, url, target_status, timeout=120, interval=3):
         time.sleep(interval)
     raise TimeoutError(f"상태 변경 대기 시간 초과: {url}")
 
+
 def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
 
     start_time = time.time()
@@ -26,11 +43,12 @@ def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
             res_data = response.json()
             if res_data.get('status') == 'deleted' or res_data.get('deleted') is not None:
                 return True
-        except:
-            pass
+        except Exception:
+            raise
         
         time.sleep(interval)
     raise TimeoutError(f"리소스 삭제 대기 시간 초과: {url}")
+
 
 @pytest.fixture(scope="module")
 def create_resources(api_client):
@@ -101,6 +119,7 @@ def create_resources(api_client):
 
     return resources
 
+
 @pytest.fixture(scope="module")
 def resources_cleanup(api_client, create_resources):
     resources = create_resources
@@ -110,6 +129,7 @@ def resources_cleanup(api_client, create_resources):
     try:
         if resources.get('vm_id'):
             vm_url = f"{Endpoints.VIRTUAL_MACHINE}/{resources['vm_id']}"
+
             if resources.get('nic_id'):
                 api_client.patch(f"{Endpoints.NETWORK_INTERFACE}/{resources['nic_id']}", 
                                  json={"attached_machine_id": None})
@@ -119,45 +139,41 @@ def resources_cleanup(api_client, create_resources):
                                  json={"attached_machine_id": None})
                 
             del_res = api_client.delete(vm_url, params={"agreement": True})
-            wait_for_resource_deletion(api_client, vm_url)
-
             if del_res.status_code in [200, 202, 204]:
                 wait_for_resource_deletion(api_client, vm_url, timeout=180)
-                print(f"✅ VM 삭제 완료")
-            else:
-                print(f"❌ VM 삭제 최종 실패: {del_res.text}")
        
         if resources.get('storage_id'):
             storage_url = f"{Endpoints.BLOCK_STORAGE}/{resources['storage_id']}"
             api_client.delete(storage_url)
             wait_for_resource_deletion(api_client, storage_url)
-            print(f"✅ 스토리지 삭제 완료")
+
 
         if resources.get('pip_id'):
             pip_url = f"{Endpoints.PUBLIC_IP}/{resources['pip_id']}"
             api_client.delete(pip_url)
             wait_for_resource_deletion(api_client, pip_url)
-            print(f"✅ 공인 IP 삭제 완료")
+
 
         if resources.get('nic_id'):
             nic_url = f"{Endpoints.NETWORK_INTERFACE}/{resources['nic_id']}"
             api_client.delete(nic_url)
             wait_for_resource_deletion(api_client, nic_url)
-            print(f"✅ NIC 삭제 완료")
+
 
         if resources.get('subnet_id'):
             subnet_url = f"{Endpoints.SUBNET}/{resources['subnet_id']}"
             api_client.delete(subnet_url)
             wait_for_resource_deletion(api_client, subnet_url)
-            print(f"✅ 서브넷 삭제 완료")
+
 
         if resources.get('vnet_id'):
             vnet_url = f"{Endpoints.VIRTUAL_NETWORK}/{resources['vnet_id']}"
             api_client.delete(vnet_url)
             wait_for_resource_deletion(api_client, vnet_url)
-            print(f"✅ 가상 네트워크 삭제 완료")
-    except Exception as e:
-        print(f"❌ 삭제 도중 오류 발생: {e}")
+
+    except Exception:
+        pass
+
 
 @pytest.fixture(scope="module")
 def cluster_cleanup(api_client):
@@ -169,7 +185,5 @@ def cluster_cleanup(api_client):
         cluster_id = resources['cluster_id']
         cluster_url = f"{Endpoints.CLUSTER}/{cluster_id}"
         
-        api_client.delete(cluster_url)
-        
+        api_client.delete(cluster_url)        
         wait_for_resource_deletion(api_client, cluster_url)
-        print(f"✅ 가상 클러스터 삭제 완료")
