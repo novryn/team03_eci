@@ -2,8 +2,8 @@ import pytest
 import time
 from collections import Counter
 from src.utils.endpoints import Endpoints
-from src.clients.request_payload_compute import get_common_metric_params
-from tests.api.compute.conftest import wait_for_status
+from tests.api.compute.conftest  import wait_for_status, get_common_metric_params
+
 
 #CT-001
 def test_ct_001_vm_list_validation(api_client):
@@ -16,13 +16,15 @@ def test_ct_001_vm_list_validation(api_client):
     total_count = len(data)    
     assert total_count >= 0, "⛔test_ct001_vm_list_validation - 데이터 개수 조회 실패"
 
+
 #CT-002
 def test_ct_002_vm_status_mapping_and_count(api_client):
     response = api_client.get(Endpoints.VIRTUAL_MACHINE)
     assert response.status_code == 200, "⛔test_ct002_vm_status_mapping_and_count - API 호출 실패"
     
     vm_list = response.json()    
-    status_counts = Counter(vm.get("status") if vm.get("status") is not None else "unallocated" for vm in vm_list)
+    status_counts = Counter(vm.get("status") 
+                            if vm.get("status") is not None else "unallocated" for vm in vm_list)
     
     processed_results = {
         "대기중": status_counts.get("idle", 0),
@@ -31,6 +33,7 @@ def test_ct_002_vm_status_mapping_and_count(api_client):
 
     total_sum = sum(processed_results.values())
     assert total_sum == len(vm_list), "⛔test_ct002_vm_status_mapping_and_count - 합계 오류"
+
 
 #CT-003 ~ CT-007
 @pytest.mark.parametrize("metric_type", ["cpu","nvidia_gpu", "memory", "network", "block_storage"])
@@ -50,7 +53,8 @@ def test_ct_003_ct_007_vm_metrics_common(api_client, metric_type):
 
     processed_values = []
     for entry in metric_list:
-        assert (entry.get("created") or entry.get("timestamp")), "⛔test_ct_003_ct_007_vm_metrics_common - 데이터에 시간 정보가 없음"
+        assert (entry.get("created") or entry.get("timestamp")), \
+            "⛔test_ct_003_ct_007_vm_metrics_common - 데이터에 시간 정보가 없음"
 
         if metric_type == "cpu" and "idle_pct" in entry:
             processed_values.append(100 - entry["idle_pct"])
@@ -63,7 +67,8 @@ def test_ct_003_ct_007_vm_metrics_common(api_client, metric_type):
         else:
             processed_values.append(entry.get("value", 0))
 
-    assert len(processed_values) > 0, "⛔test_ct_003_ct_007_vm_metrics_common - 데이터가 수집되지 않음"
+    assert len(processed_values) > 0, \
+        "⛔test_ct_003_ct_007_vm_metrics_common - 데이터가 수집되지 않음"
 
     avg_val = sum(processed_values) / len(processed_values)
     max_val = max(processed_values)
@@ -97,7 +102,7 @@ def test_ct_009_vm_create(api_client, resources_cleanup):
     vm_id = response.json()['id']
     ctx['vm_id'] = vm_id
     
-    for i in range(12):
+    for _i in range(12):
         vm_info = api_client.get(f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}").json()
         current_status = vm_info.get('status')
         
@@ -127,10 +132,14 @@ def test_ct_009_vm_create(api_client, resources_cleanup):
 
     if not all_attached:
         missing = []
-        if not nic_attached: missing.append("NIC")
-        if not subnet_attached: missing.append("Subnet")
-        if not storage_attached: missing.append("Storage")
+        if not nic_attached:
+            missing.append("NIC")
+        if not subnet_attached: 
+            missing.append("Subnet")
+        if not storage_attached: 
+            missing.append("Storage")
         assert all_attached, "⛔test_ct_009_vm_create - 리소스 연결 실패"
+
 
 #CT-010
 def test_ct_010_get_vm_detail_validation(api_client,resources_cleanup):
@@ -156,10 +165,12 @@ def test_ct_010_get_vm_detail_validation(api_client,resources_cleanup):
     for field, expected_type in check_list.items():
         assert field in res_data, "⛔test_ct_010_vm_detail_validation - 필수 필드 누락"
         
-        assert isinstance(res_data[field], expected_type), "⛔test_ct_010_vm_detail_validation - instance 타입 불일치"
+        assert isinstance(res_data[field], expected_type), \
+            "⛔test_ct_010_vm_detail_validation - instance 타입 불일치"
 
     assert res_data["id"] == vm_id, "⛔test_ct_010_vm_detail_validation - id 불일치"
     assert res_data["username"] == "team03", "⛔test_ct_010_vm_detail_validation - username 불일치"
+
 
 #CT-011,CT-012
 def test_ct_011_ct_012_vm_start(api_client, resources_cleanup):
@@ -184,6 +195,7 @@ def test_ct_011_ct_012_vm_start(api_client, resources_cleanup):
     actual_status = data.get('status')
     assert actual_status == "allocated", "⛔test_ct_011_ct_012_vm_start - vm 상태 불일치"
 
+
 #CT-013,CT-014
 def test_ct_013_ct_014_vm_stop(api_client, resources_cleanup):
     vm_id = resources_cleanup.get('vm_id')
@@ -197,12 +209,14 @@ def test_ct_013_ct_014_vm_stop(api_client, resources_cleanup):
             actual_alloc_id = alloc.get('id')
             break
             
-    assert actual_alloc_id is not None, "⛔test_ct_013_ct_014_vm_stop - Allocation ID를 찾을 수 없음"
+    assert actual_alloc_id is not None, \
+        "⛔test_ct_013_ct_014_vm_stop - Allocation ID를 찾을 수 없음"
 
     stop_url = f"{Endpoints.VM_ALLOCATION}/{actual_alloc_id}"
     
     response = api_client.delete(stop_url)
-    assert response.status_code in [200, 202, 204], "⛔test_ct_013_ct_014_vm_stop - 중지 API 호출 실패"
+    assert response.status_code in [200, 202, 204], \
+        "⛔test_ct_013_ct_014_vm_stop - 중지 API 호출 실패"
 
     detail_url = f"{Endpoints.VIRTUAL_MACHINE}/{vm_id}"
     wait_for_status(api_client, detail_url, "idle")
@@ -225,6 +239,7 @@ def test_ct_015_vm_update_name(api_client, resources_cleanup):
     actual_name = data.get('name')    
     assert actual_name == new_name, "⛔test_ct_015_vm_update_name - 이름 수정 실패"
 
+
 #CT-017~CT-018
 def test_ct_017_ct_018_cluster_create(api_client, cluster_cleanup):
     zone_id = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
@@ -234,13 +249,15 @@ def test_ct_017_ct_018_cluster_create(api_client, cluster_cleanup):
             "instance_type_id": "ebd06725-a089-4cf8-a0d1-cc7f50b94d17"
         }
     response = api_client.post(Endpoints.CLUSTER, json=payload)
-    assert response.status_code in [200, 201], "⛔test_ct_017_ct_018_cluster_create - 생성 API 호출 실패"
+    assert response.status_code in [200, 201], \
+        "⛔test_ct_017_ct_018_cluster_create - 생성 API 호출 실패"
 
     cluster_id = response.json().get('id')
     cluster_cleanup['cluster_id'] = cluster_id
 
     detail_url = f"{Endpoints.CLUSTER}/{cluster_id}"
     wait_for_status(api_client, detail_url, "idle")
+
 
 #CT-019~CT-020
 def test_ct_019_ct_020_cluster_list_validation(api_client, cluster_cleanup):
@@ -252,17 +269,22 @@ def test_ct_019_ct_020_cluster_list_validation(api_client, cluster_cleanup):
     }
 
     response = api_client.get(Endpoints.CLUSTER, params=params)
-    assert response.status_code == 200, "⛔test_ct_019_ct_020_cluster_list_validation - API 호출 실패"
+    assert response.status_code == 200, \
+        "⛔test_ct_019_ct_020_cluster_list_validation - API 호출 실패"
 
     cluster_list = response.json()
-    assert isinstance(cluster_list, list), "⛔test_ct_019_ct_020_cluster_list_validation - 클러스터 개수 요청 실패"
+    assert isinstance(cluster_list, list), \
+        "⛔test_ct_019_ct_020_cluster_list_validation - 클러스터 개수 요청 실패"
 
 
     my_cluster = next((c for c in cluster_list if c['id'] == target_id), None)
     assert my_cluster is not None
-    assert my_cluster['name'] == "cluster-team3-test", "⛔test_ct_019_ct_020_cluster_list_validation - 이름 불일치"
-    assert my_cluster['instance_type_id'] == "ebd06725-a089-4cf8-a0d1-cc7f50b94d17", "⛔test_ct_019_ct_020_cluster_list_validation - instance_type_id 불일치"
-    assert my_cluster['status'] in ["idle", "allocating", "allocated"], "⛔test_ct_019_ct_020_cluster_list_validation - 비정상 상태"
+    assert my_cluster['name'] == "cluster-team3-test", \
+         "⛔test_ct_019_ct_020_cluster_list_validation - 이름 불일치"
+    assert my_cluster['instance_type_id'] == "ebd06725-a089-4cf8-a0d1-cc7f50b94d17", \
+        "⛔test_ct_019_ct_020_cluster_list_validation - instance_type_id 불일치"
+    assert my_cluster['status'] in ["idle", "allocating", "allocated"], \
+        "⛔test_ct_019_ct_020_cluster_list_validation - 비정상 상태"
 
 
 #CT-021
@@ -292,7 +314,8 @@ def test_ct_022_cluster_update_name(api_client, cluster_cleanup):
     payload = {"name": new_cluster_name}
     response = api_client.patch(cluster_url, json=payload)
 
-    assert response.status_code in [200, 204], "⛔test_ct_022_cluster_update_name - 클러스터 이름 수정 실패"
+    assert response.status_code in [200, 204], \
+        "⛔test_ct_022_cluster_update_name - 클러스터 이름 수정 실패"
 
     params = {"count": 100}
     list_response = api_client.get(Endpoints.CLUSTER, params=params)
