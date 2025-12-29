@@ -1,5 +1,6 @@
 import pytest
 import time
+import logging
 from src.utils.endpoints import Endpoints
 from dotenv import load_dotenv
 from tests.auth.token_manager import TokenManager
@@ -7,6 +8,9 @@ from src.utils.api_client import APIClient
 import requests
 
 load_dotenv()
+
+# Logger 설정
+logger = logging.getLogger(__name__)
 
 @pytest.fixture(scope="session")
 def access_token():
@@ -26,97 +30,133 @@ def unauthorized_client():
 
 
 @pytest.fixture(scope="function")
-def object_storage_factory(api_client):
+def object_storage_factory(api_client, worker_id="master"):
     """오브젝트 스토리지 리소스 생성 및 자동 정리 팩토리"""
     created = {"buckets": [], "users": [], "grants": []}
     endpoint = Endpoints.OBJECT_STORAGE
     
-    def create_bucket(name_suffix=""):
-        import random
-        unique_id = f"{int(time.time())}-{random.randint(1000, 9999)}"
-        bucket_name = f"test-bucket-{name_suffix}-{unique_id}"
-        
-        payload = {
-            "name": bucket_name,
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "size_gib": 10,
-            "tags": {}
-        }
-        
-        print(f"[DEBUG] Creating bucket: {bucket_name}")
-        response = api_client.post(endpoint, json=payload)
-        print(f"[DEBUG] Create bucket response: {response.status_code}")
-        
-        if response.status_code != 200:
-            print(f"[ERROR] Bucket creation failed: {response.text[:200]}")
-            return None
-        
-        bucket_id = response.json()["id"]
-        created["buckets"].append(bucket_id)
-        return bucket_id
-    
-    def create_user(name_suffix=""):
-        import random
-        unique_id = f"{int(time.time())}-{random.randint(1000, 9999)}"
-        user_name = f"test-user-{name_suffix}-{unique_id}"
-        
-        payload = {
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": user_name,
-            "tags": {}
-        }
-        
-        print(f"[DEBUG] Creating user: {user_name}")
-        response = api_client.post(f"{endpoint}/user", json=payload)
-        print(f"[DEBUG] Create user response: {response.status_code}")
-        
-        if response.status_code != 200:
-            print(f"[ERROR] User creation failed: {response.text}")
-            return None
-        
-        user_id = response.json()["id"]
-        created["users"].append(user_id)
-        
-        # 사용자 활성화 대기 (최대 30초)
-        print(f"[DEBUG] Waiting for user {user_id} to be activated...")
-        for i in range(30):
-            check_response = api_client.get(f"{endpoint}/user/{user_id}")
-            if check_response.status_code == 200:
-                user_data = check_response.json()
-                status = user_data.get("status")
-                print(f"[DEBUG] User status: {status} (attempt {i+1})")
-                
-                if status == "activated":
-                    print(f"[DEBUG] User activated!")
-                    return user_id
+    def create_bucket(name_suffix):
+        try:
+            unique_id = f"{worker_id}-{int(time.time())}"
+            bucket_name = f"test-bucket-{name_suffix}-{unique_id}"
             
-            time.sleep(1)
-        
-        print(f"[WARNING] User not activated after 30 seconds, status: {user_data.get('status')}")
-        return user_id
+            payload = {
+                "name": bucket_name,
+                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+                "size_gib": 10,
+                "tags": {}
+            }
+            
+            logger.info(f"Creating bucket: {bucket_name}")
+            response = api_client.post(endpoint, json=payload)
+            logger.info(f"Create bucket response: {response.status_code}")
+            
+            if response.status_code != 200:
+                logger.error(f"Bucket creation failed: {response.status_code} - {response.text[:200]}")
+                return None
+            
+            bucket_id = response.json()["id"]
+            created["buckets"].append(bucket_id)
+            logger.info(f"Bucket created successfully: {bucket_id}")
+            return bucket_id
+            
+        except Exception as e:
+            logger.error(f"Exception during bucket creation: {e}", exc_info=True)
+            raise
+    
+    def create_user(name_suffix):
+        try:
+            unique_id = f"{worker_id}-{int(time.time())}"
+            user_name = f"test-user-{name_suffix}-{unique_id}"
+            
+            payload = {
+                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+                "name": user_name,
+                "tags": {}
+            }
+            
+            logger.info(f"Creating user: {user_name}")
+            response = api_client.post(f"{endpoint}/user", json=payload)
+            logger.info(f"Create user response: {response.status_code}")
+            
+            if response.status_code != 200:
+                logger.error(f"User creation failed: {response.status_code} - {response.text[:200]}")
+                return None
+            
+            user_id = response.json()["id"]
+            created["users"].append(user_id)
+            
+            # 사용자 활성화 대기 (최대 30초)
+            logger.info(f"Waiting for user {user_id} to be activated...")
+            for i in range(30):
+                check_response = api_client.get(f"{endpoint}/user/{user_id}")
+                if check_response.status_code == 200:
+                    user_data = check_response.json()
+                    status = user_data.get("status")
+                    logger.debug(f"User status: {status} (attempt {i+1})")
+                    
+                    if status == "activated":
+                        logger.info(f"User {user_id} activated successfully")
+                        return user_id
+                
+                time.sleep(1)
+            
+            logger.warning(f"User {user_id} not activated after 30 seconds, status: {user_data.get('status')}")
+            return user_id
+            
+        except Exception as e:
+            logger.error(f"Exception during user creation: {e}", exc_info=True)
+            raise
     
     def create_grant(bucket_id, user_id):
-        if not bucket_id or not user_id:
-            print(f"[ERROR] bucket_id or user_id is None!")
-            return None
-        
-        payload = {
-            "object_storage_id": bucket_id,
-            "permission": "read_write",
-            "object_storage_user_id": user_id,
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
-        }
-        
-        response = api_client.post(f"{endpoint}/user_grant", json=payload)
-        
-        # 200 또는 201 모두 성공으로 처리
-        if response.status_code in [200, 201]:
-            grant_id = response.json().get("id")
-            if grant_id:
-                created["grants"].append(grant_id)
-                return grant_id
-        
-        return None
+        try:
+            if not bucket_id or not user_id:
+                logger.error(f"bucket_id or user_id is None! bucket_id={bucket_id}, user_id={user_id}")
+                return None
+            
+            payload = {
+                "object_storage_id": bucket_id,
+                "permission": "read_write",
+                "object_storage_user_id": user_id,
+                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
+            }
+            
+            logger.info(f"Creating grant for bucket {bucket_id} and user {user_id}")
+            response = api_client.post(f"{endpoint}/user_grant", json=payload)
+            
+            # 200 또는 201 모두 성공으로 처리
+            if response.status_code in [200, 201]:
+                grant_id = response.json().get("id")
+                if grant_id:
+                    created["grants"].append(grant_id)
+                    
+                    # 권한 활성화 대기 (최대 30초)
+                    logger.info(f"Waiting for grant {grant_id} to be activated...")
+                    for i in range(30):
+                        check_response = api_client.get(f"{endpoint}/user_grant/{grant_id}")
+                        if check_response.status_code == 200:
+                            grant_data = check_response.json()
+                            status = grant_data.get("status")
+                            logger.debug(f"Grant status: {status} (attempt {i+1})")
+                            
+                            if status == "activated":
+                                logger.info(f"Grant {grant_id} activated successfully")
+                                return grant_id
+                        
+                        time.sleep(1)
+                    
+                    logger.warning(f"Grant {grant_id} not activated after 30 seconds")
+                    return grant_id
+                else:
+                    logger.error(f"Grant creation returned no id: {response.text[:200]}")
+                    return None
+            else:
+                logger.error(f"Grant creation failed: {response.status_code} - {response.text[:200]}")
+                return None
+                
+        except Exception as e:
+            logger.error(f"Exception during grant creation: {e}", exc_info=True)
+            raise
     
     # 테스트에 팩토리 제공
     factory = {
@@ -127,24 +167,27 @@ def object_storage_factory(api_client):
     
     yield factory
     
-    # 테스트 후 자동 정리 (역순으로!)
+    # 테스트 후 자동 정리 (역순)
     # 1. 권한 먼저 삭제
     for grant_id in created["grants"]:
         try:
+            logger.info(f"Deleting grant: {grant_id}")
             api_client.delete(f"{endpoint}/user_grant/{grant_id}")
-        except:
-            pass
+        except Exception as e:
+            logger.warning(f"Failed to delete grant {grant_id}: {e}")
     
     # 2. 버킷 삭제
     for bucket_id in created["buckets"]:
         try:
+            logger.info(f"Deleting bucket: {bucket_id}")
             api_client.delete(f"{endpoint}/{bucket_id}")
-        except:
-            pass
+        except Exception as e:
+            logger.warning(f"Failed to delete bucket {bucket_id}: {e}")
     
     # 3. 사용자 삭제
     for user_id in created["users"]:
         try:
+            logger.info(f"Deleting user: {user_id}")
             api_client.delete(f"{endpoint}/user/{user_id}")
-        except:
-            pass
+        except Exception as e:
+            logger.warning(f"Failed to delete user {user_id}: {e}")
