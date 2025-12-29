@@ -3,7 +3,7 @@ import time
 from collections import Counter
 from src.utils.endpoints import Endpoints
 from tests.api.compute.conftest  import wait_for_status, get_common_metric_params
-
+from config import ZONE_ID
 
 #CT-001
 def test_ct_001_vm_list_validation(api_client):
@@ -81,14 +81,13 @@ def test_ct_003_ct_007_vm_metrics_common(api_client, metric_type):
 def test_ct_009_vm_create(api_client, resources_cleanup):
 
     ctx = resources_cleanup
-    zone_uuid = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
     nic_attached = False
     subnet_attached = False
     storage_attached = False    
 
     vm_payload = {
         "name": "vm-team03",
-        "zone_id": zone_uuid,
+        "zone_id": ZONE_ID,
         "instance_type_id": "830e2041-d477-4058-a65c-386a93ead237",
         "username": "team03",
         "password": "admin1212!@",
@@ -177,10 +176,9 @@ def test_ct_011_ct_012_vm_start(api_client, resources_cleanup):
     vm_id = resources_cleanup.get('vm_id')
     assert vm_id is not None, "⛔test_ct_011_ct_012_vm_start - vm id 없음"
 
-    zone_uuid = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
     payload = {
         "machine_id": vm_id,
-        "zone_id": zone_uuid,
+        "zone_id": ZONE_ID,
         "count": 1
     }
     response = api_client.post(Endpoints.VM_ALLOCATION, json=payload)
@@ -242,10 +240,10 @@ def test_ct_015_vm_update_name(api_client, resources_cleanup):
 
 #CT-017~CT-018
 def test_ct_017_ct_018_cluster_create(api_client, cluster_cleanup):
-    zone_id = "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0"
+
     payload = {
             "name": "cluster-team3-test",
-            "zone_id": zone_id,
+            "zone_id": ZONE_ID,
             "instance_type_id": "ebd06725-a089-4cf8-a0d1-cc7f50b94d17"
         }
     response = api_client.post(Endpoints.CLUSTER, json=payload)
