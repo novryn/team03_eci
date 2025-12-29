@@ -41,8 +41,8 @@ def wait_for_resource_deletion(api_client, url, timeout=60, interval=3):
             res_data = response.json()
             if res_data.get('status') == 'deleted' or res_data.get('deleted') is not None:
                 return True
-        except:
-            pass
+        except Exception:
+            raise
         
         time.sleep(interval)
     raise TimeoutError(f"리소스 삭제 대기 시간 초과: {url}")
