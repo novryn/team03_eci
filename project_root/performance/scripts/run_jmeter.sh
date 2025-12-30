@@ -19,6 +19,13 @@ fi
 
 export PYTHONPATH="$(pwd)"
 
+REPORT_DIR="performance/report/${JMX_NAME}${SUFFIX}"
+
+if [ -d "$REPORT_DIR" ]; then
+  echo "[INFO] Removing existing report dir: $REPORT_DIR"
+  rm -rf "$REPORT_DIR"
+fi
+
 echo "[INFO] Running JMeter: ${JMX_NAME}${SUFFIX}"
 
 
