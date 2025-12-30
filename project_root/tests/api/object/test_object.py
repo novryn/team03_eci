@@ -321,9 +321,6 @@ def test_obj_019_bucket_grants_with_data(api_client, object_storage_factory):
     bucket_id = object_storage_factory["create_bucket"]("obj019")
     user_id = object_storage_factory["create_user"]("obj019")
 
-    user_response = api_client.get(f"{Endpoints.OBJECT_STORAGE}/user/{user_id}")
-    user_data = user_response.json()
-
     grant_id = object_storage_factory["create_grant"](bucket_id, user_id)
 
     assert grant_id is not None, "⛔test_obj_019_bucket_grants_with_data - Failed to create grant"
