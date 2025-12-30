@@ -35,11 +35,11 @@
           <collectionProp name="HeaderManager.headers">
             <elementProp name="" elementType="Header">
               <stringProp name="Header.name">Content-Type</stringProp>
-              <stringProp name="Header.value"> application/json</stringProp>
+              <stringProp name="Header.value">application/json</stringProp>
             </elementProp>
             <elementProp name="" elementType="Header">
               <stringProp name="Header.name">Authorization</stringProp>
-              <stringProp name="Header.value">Bearer ${__P(ACCESS_TOKEN)}</stringProp>
+              <stringProp name="Header.value">Bearer ${__P(ECI_ACCESS_TOKEN)}</stringProp>
             </elementProp>
           </collectionProp>
         </HeaderManager>
