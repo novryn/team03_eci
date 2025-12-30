@@ -13,6 +13,8 @@ set -a
 source .env
 set +a
 
+export PYTHONPATH="$(pwd)"
+
 echo "[INFO] Running JMeter: ${JMX_NAME}${SUFFIX}"
 
 
