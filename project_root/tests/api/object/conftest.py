@@ -2,6 +2,7 @@ import pytest
 import time
 import logging
 from src.utils.endpoints import Endpoints
+from config import ZONE_ID
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +20,7 @@ def object_storage_factory(api_client, worker_id="master"):
 
             payload = {
                 "name": bucket_name,
-                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+                "zone_id": ZONE_ID,
                 "size_gib": 10,
                 "tags": {},
             }
@@ -52,9 +53,9 @@ def object_storage_factory(api_client, worker_id="master"):
 
                 time.sleep(1)
 
-            logger.warning(
-                f"Bucket {bucket_id} not activated after 30 seconds, status: {bucket_data.get('status')}"
-            )
+            status = bucket_data.get("status")
+            message = f"Bucket {bucket_id} not activated after 30 seconds, status: {status}"
+            logger.warning(message)
             return bucket_id
 
         except Exception as e:
@@ -67,7 +68,7 @@ def object_storage_factory(api_client, worker_id="master"):
             user_name = f"test-user-{name_suffix}-{unique_id}"
 
             payload = {
-                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+                "zone_id": ZONE_ID,
                 "name": user_name,
                 "tags": {},
             }
@@ -121,7 +122,7 @@ def object_storage_factory(api_client, worker_id="master"):
                 "object_storage_id": bucket_id,
                 "permission": "read_write",
                 "object_storage_user_id": user_id,
-                "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+                "zone_id": ZONE_ID,
             }
 
             logger.info(f"Creating grant for bucket {bucket_id} and user {user_id}")
