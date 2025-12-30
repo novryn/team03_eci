@@ -1,3 +1,11 @@
 .env
 __pycache__/
 venv/
+.vscode/
+
+# JMeter
+jmeter.log
+
+# JMeter results (실행 산출물)
+performance/result/*
+performance/report/*
