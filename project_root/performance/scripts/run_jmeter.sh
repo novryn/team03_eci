@@ -1,0 +1,34 @@
+#!/bin/bash
+set -e
+
+if [ -z "$1" ]; then
+  echo "Usage: bash run_jmeter.sh <jmx_name> [suffix]"
+  exit 1
+fi
+
+JMX_NAME=$1
+SUFFIX=$2
+
+set -a
+source .env
+set +a
+
+echo "[INFO] Running JMeter: ${JMX_NAME}${SUFFIX}"
+
+
+if [[ "$JMETER_BIN" == *.bat ]]; then
+  echo "[INFO] Detected Windows JMeter (.bat)"
+  cmd.exe /c "$JMETER_BIN" -n \
+    -t "performance/jmx/${JMX_NAME}.jmx" \
+    -l "performance/result/${JMX_NAME}${SUFFIX}.jtl" \
+    -e -o "performance/report/${JMX_NAME}${SUFFIX}" \
+    -JACCESS_TOKEN="$ACCESS_TOKEN"
+
+else
+  echo "[INFO] Detected Unix-like JMeter"
+  "$JMETER_BIN" -n \
+    -t "performance/jmx/${JMX_NAME}.jmx" \
+    -l "performance/result/${JMX_NAME}${SUFFIX}.jtl" \
+    -e -o "performance/report/${JMX_NAME}${SUFFIX}" \
+    -JACCESS_TOKEN="$ACCESS_TOKEN"
+fi
