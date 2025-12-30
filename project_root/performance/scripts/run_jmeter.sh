@@ -22,7 +22,7 @@ if [[ "$JMETER_BIN" == *.bat ]]; then
     -t "performance/jmx/${JMX_NAME}.jmx" \
     -l "performance/result/${JMX_NAME}${SUFFIX}.jtl" \
     -e -o "performance/report/${JMX_NAME}${SUFFIX}" \
-    -JACCESS_TOKEN="$ACCESS_TOKEN"
+    -JACCESS_TOKEN="$ECI_ACCESS_TOKEN"
 
 else
   echo "[INFO] Detected Unix-like JMeter"
@@ -30,5 +30,5 @@ else
     -t "performance/jmx/${JMX_NAME}.jmx" \
     -l "performance/result/${JMX_NAME}${SUFFIX}.jtl" \
     -e -o "performance/report/${JMX_NAME}${SUFFIX}" \
-    -JACCESS_TOKEN="$ACCESS_TOKEN"
+    -JACCESS_TOKEN="$ECI_ACCESS_TOKEN"
 fi
