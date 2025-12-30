@@ -9,42 +9,41 @@ pipeline {
             }
         }
 
-        stage('Env Check') {
+        stage('Run Performance Test') {
             steps {
-                sh '''
-                echo "=== ENV CHECK ==="
-                pwd
-                ls -al
-                echo "JMETER_BIN=$JMETER_BIN"
-                '''
-            }
-        }
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'ECI_ACCOUNT',
+                        usernameVariable: 'ECI_USERNAME',
+                        passwordVariable: 'ECI_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                    cd project_root
+                    chmod +x performance/scripts/run_jmeter.sh
+                    chmod +x performance/scripts/get_token.sh
 
-        stage('Run JMeter Script') {
-            steps {
-                sh '''
-                echo "=== RUN JMETER ==="
-                chmod +x performance/scripts/run_jmeter.sh
+                    export ECI_ACCESS_TOKEN=$(bash performance/scripts/get_token.sh)
 
-                # 실행 (suffix는 jenkins 표시용)
-                bash performance/scripts/run_jmeter.sh network_interface_list _jenkins
-                '''
+                    bash performance/scripts/run_jmeter.sh network_interface_list _jenkins
+                    '''
+                }
             }
         }
     }
 
     post {
         always {
-            echo "=== ARCHIVE JTL ==="
             archiveArtifacts artifacts: 'performance/result/*.jtl', fingerprint: true
+            archiveArtifacts artifacts: 'performance/report/**', fingerprint: true
         }
 
         failure {
-            echo "❌ JMeter execution failed"
+            echo "❌ Performance test failed"
         }
 
         success {
-            echo "✅ JMeter execution succeeded"
+            echo "✅ Performance test succeeded"
         }
     }
 }
