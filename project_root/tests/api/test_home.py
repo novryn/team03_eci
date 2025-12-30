@@ -33,7 +33,7 @@ def test_hm_001_resource_usage_success(api_client):
 def test_hm_002_resource_usage_no_auth_header_fail(api_client):
     test_name = "test_hm_002_resource_usage_no_auth_header_fail"
 
-    headers = copy.deepcopy(api_client.base_headers)
+    headers = copy.deepcopy(api_client._headers)
     headers.pop("Authorization", None)
 
     response = requests.get(
@@ -49,7 +49,7 @@ def test_hm_002_resource_usage_no_auth_header_fail(api_client):
 def test_hm_003_resource_usage_invalid_token_fail(api_client):
     test_name = "test_hm_003_resource_usage_invalid_token_fail"
 
-    headers = copy.deepcopy(api_client.base_headers)
+    headers = copy.deepcopy(api_client._headers)
     headers["Authorization"] = "Bearer invalid_token"
 
     response = requests.get(
