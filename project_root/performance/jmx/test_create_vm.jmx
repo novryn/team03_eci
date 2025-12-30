@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="creat_vm">
+      <stringProp name="HTTPSampler.domain">portal.gov.elice.cloud</stringProp>
+      <stringProp name="HTTPSampler.protocol">https</stringProp>
+      <stringProp name="HTTPSampler.path">/api/user/resource/compute/virtual_machine</stringProp>
+      <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+      <stringProp name="HTTPSampler.method">POST</stringProp>
+      <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+      <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+      <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="" elementType="HTTPArgument">
+            <boolProp name="HTTPArgument.always_encode">false</boolProp>
+            <stringProp name="Argument.value">{&#xd;
+    &quot;name&quot;: &quot;vm-team03-${__Random(1,9999)}&quot;,&#xd;
+    &quot;zone_id&quot;: &quot;0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0&quot;,&#xd;
+    &quot;instance_type_id&quot;: &quot;830e2041-d477-4058-a65c-386a93ead237&quot;,&#xd;
+    &quot;username&quot;: &quot;team03&quot;,&#xd;
+    &quot;password&quot;: &quot;admin1212!@&quot;,&#xd;
+    &quot;always_on&quot;: false,&#xd;
+    &quot;dr&quot;: false,&#xd;
+    &quot;on_init_script&quot;: &quot;&quot;,&#xd;
+    &quot;subnet_id&quot;: &quot;${target_subnet_id}&quot;,&#xd;
+    &quot;storage_id&quot;: &quot;${target_storage_id}&quot;&#xd;
+}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
+      </elementProp>
+    </HTTPSamplerProxy>
+    <hashTree/>
+  </hashTree>
+</jmeterTestPlan>
