@@ -9,9 +9,13 @@ fi
 JMX_NAME=$1
 SUFFIX=$2
 
-set -a
-source .env
-set +a
+if [ -f ".env" ]; then
+  set -a
+  source .env
+  set +a
+else
+  echo "[INFO] .env not found, using environment variables"
+fi
 
 export PYTHONPATH="$(pwd)"
 
