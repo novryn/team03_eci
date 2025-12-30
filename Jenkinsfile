@@ -12,10 +12,8 @@ pipeline {
         stage('Run Performance Test') {
             steps {
                 withCredentials([
-                    string(
-                        credentialsId: 'ECI_ACCESS_TOKEN',
-                        variable: 'ECI_ACCESS_TOKEN'
-                    )
+                string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
+                string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
                 ]) {
                     sh '''
                     cd project_root
