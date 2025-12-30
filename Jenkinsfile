@@ -28,8 +28,8 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'performance/result/*.jtl', fingerprint: true
-            archiveArtifacts artifacts: 'performance/report/**', fingerprint: true
+            archiveArtifacts artifacts: 'project_root/performance/result/*.jtl', fingerprint: true
+            archiveArtifacts artifacts: 'project_root/performance/report/**', fingerprint: true
         }
 
         failure {
