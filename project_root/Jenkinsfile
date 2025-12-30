@@ -19,7 +19,12 @@ pipeline {
                     )
                 ]) {
                     sh '''
+                    cd project_root
                     chmod +x performance/scripts/run_jmeter.sh
+                    chmod +x performance/scripts/get_token.sh
+
+                    export ECI_ACCESS_TOKEN=$(bash performance/scripts/get_token.sh)
+
                     bash performance/scripts/run_jmeter.sh network_interface_list _jenkins
                     '''
                 }
