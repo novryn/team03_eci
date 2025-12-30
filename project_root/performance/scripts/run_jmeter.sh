@@ -13,15 +13,19 @@ set -a
 source .env
 set +a
 
-if [ -n "$JMETER_CMD" ]; then
+echo "[INFO] Running JMeter: ${JMX_NAME}${SUFFIX}"
 
-  $JMETER_CMD "$JMETER_BIN" -n \
+
+if [[ "$JMETER_BIN" == *.bat ]]; then
+  echo "[INFO] Detected Windows JMeter (.bat)"
+  cmd.exe /c "$JMETER_BIN" -n \
     -t "performance/jmx/${JMX_NAME}.jmx" \
     -l "performance/result/${JMX_NAME}${SUFFIX}.jtl" \
     -e -o "performance/report/${JMX_NAME}${SUFFIX}" \
     -JACCESS_TOKEN="$ACCESS_TOKEN"
-else
 
+else
+  echo "[INFO] Detected Unix-like JMeter"
   "$JMETER_BIN" -n \
     -t "performance/jmx/${JMX_NAME}.jmx" \
     -l "performance/result/${JMX_NAME}${SUFFIX}.jtl" \
