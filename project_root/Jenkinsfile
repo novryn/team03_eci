@@ -12,18 +12,14 @@ pipeline {
         stage('Run Performance Test') {
             steps {
                 withCredentials([
-                    usernamePassword(
-                        credentialsId: 'ECI_ACCOUNT',
-                        usernameVariable: 'ECI_USERNAME',
-                        passwordVariable: 'ECI_PASSWORD'
+                    string(
+                        credentialsId: 'ECI_ACCESS_TOKEN',
+                        variable: 'ECI_ACCESS_TOKEN'
                     )
                 ]) {
                     sh '''
                     cd project_root
                     chmod +x performance/scripts/run_jmeter.sh
-                    chmod +x performance/scripts/get_token.sh
-
-                    export ECI_ACCESS_TOKEN=$(bash performance/scripts/get_token.sh)
 
                     bash performance/scripts/run_jmeter.sh network_interface_list _jenkins
                     '''
@@ -39,7 +35,7 @@ pipeline {
         }
 
         failure {
-            echo "❌ Performance test failed"
+            echo "❌ Performance test failed (check auth token expiration)"
         }
 
         success {
