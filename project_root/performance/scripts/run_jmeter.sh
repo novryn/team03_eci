@@ -20,24 +20,30 @@ fi
 export PYTHONPATH="$(pwd)"
 
 for JMX_NAME in "${JMX_NAMES[@]}"; do
-  rm -rf "performance/result/${JMX_NAME}${SUFFIX}.jtl"
-  rm -rf "performance/report/${JMX_NAME}${SUFFIX}"
+  # 🔑 결과용 이름은 flat 하게 변환
+  SAFE_NAME="${JMX_NAME//\//_}"
 
-  echo "[INFO] Running JMeter: ${JMX_NAME}${SUFFIX}"
+  RESULT_JTL="performance/result/${SAFE_NAME}${SUFFIX}.jtl"
+  REPORT_DIR="performance/report/${SAFE_NAME}${SUFFIX}"
+
+  rm -rf "$RESULT_JTL"
+  rm -rf "$REPORT_DIR"
+
+  echo "[INFO] Running JMeter: ${SAFE_NAME}${SUFFIX}"
 
   if [[ "$JMETER_BIN" == *.bat ]]; then
     echo "[INFO] Detected Windows JMeter (.bat)"
     cmd.exe /c "$JMETER_BIN" -n \
       -t "performance/jmx/${JMX_NAME}.jmx" \
-      -l "performance/result/${JMX_NAME}${SUFFIX}.jtl" \
-      -e -o "performance/report/${JMX_NAME}${SUFFIX}" \
+      -l "$RESULT_JTL" \
+      -e -o "$REPORT_DIR" \
       -JECI_ACCESS_TOKEN="$ECI_ACCESS_TOKEN"
   else
     echo "[INFO] Detected Unix-like JMeter"
     "$JMETER_BIN" -n \
       -t "performance/jmx/${JMX_NAME}.jmx" \
-      -l "performance/result/${JMX_NAME}${SUFFIX}.jtl" \
-      -e -o "performance/report/${JMX_NAME}${SUFFIX}" \
+      -l "$RESULT_JTL" \
+      -e -o "$REPORT_DIR" \
       -JECI_ACCESS_TOKEN="$ECI_ACCESS_TOKEN"
   fi
 done

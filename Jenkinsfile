@@ -37,6 +37,16 @@ pipeline {
 
     post {
         always {
+            withCredentials([
+                string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+            ]) {
+                sh '''
+                cd project_root
+                echo "=== RUN CLEANUP (BUILD_ID=$BUILD_ID) ==="
+                python cleanup_entry.py || true
+                '''
+            }
+
             archiveArtifacts artifacts: 'project_root/performance/result/*.jtl', fingerprint: true
             archiveArtifacts artifacts: 'project_root/performance/report/**', fingerprint: true
         }
