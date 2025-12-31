@@ -3,22 +3,15 @@
   <hashTree>
     <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Test Plan">
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
-        <collectionProp name="Arguments.arguments"/>
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="BUILD_ID" elementType="Argument">
+            <stringProp name="Argument.name">BUILD_ID</stringProp>
+            <stringProp name="Argument.value">${__P(BUILD_ID,local)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
       </elementProp>
-      <boolProp name="TestPlan.functional_mode">false</boolProp>
-      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
-    </TestPlan>
-    <hashTree>
-      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager">
-        <collectionProp name="HeaderManager.headers">
-          <elementProp name="" elementType="Header">
-            <stringProp name="Header.name">Content-Type</stringProp>
-            <stringProp name="Header.value">application/json</stringProp>
-          </elementProp>
-          <elementProp name="" elementType="Header">
-            <stringProp name="Header.name">Authorization</stringProp>
-            <stringProp name="Header.value">Bearer ${__P(ECI_ACCESS_TOKEN)}</stringProp>
-          </elementProp>
+
         </collectionProp>
       </HeaderManager>
       <hashTree/>
@@ -83,7 +76,7 @@
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{&#xd;
-    &quot;name&quot;: &quot;vnet-team03-perf-${__Random(1,9999)}&quot;,&#xd;
+    &quot;name&quot;: &quot;vnet-team03-perf-${BUILD_ID}-${__Random(1,9999)}&quot;,&#xd;
     &quot;zone_id&quot;: &quot;0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0&quot;,&#xd;
     &quot;network_cidr&quot;: &quot;192.168.0.0/16&quot;&#xd;
 }</stringProp>
@@ -113,7 +106,7 @@
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{&#xd;
-    &quot;name&quot;: &quot;subnet-team03-perf-${__Random(1,9999)}&quot;,&#xd;
+    &quot;name&quot;: &quot;subnet-team03-perf-${BUILD_ID}-${__Random(1,9999)}&quot;,&#xd;
     &quot;attached_network_id&quot;: &quot;${vnet_id}&quot;,&#xd;
     &quot;zone_id&quot;: &quot;0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0&quot;,&#xd;
     &quot;network_gw&quot;: &quot;192.168.0.1/24&quot;,&#xd;
@@ -146,7 +139,7 @@
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{&#xd;
-    &quot;name&quot;: &quot;storage-team03-perf-${__Random(1,9999)}&quot;,&#xd;
+    &quot;name&quot;: &quot;storage-team03-perf-${BUILD_ID}-${__Random(1,9999)}&quot;,&#xd;
     &quot;zone_id&quot;: &quot;0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0&quot;,&#xd;
     &quot;image_id&quot;: &quot;9e6454a3-8e45-4f8c-89e7-2b156b239898&quot;,&#xd;
     &quot;size_gib&quot;: 30,&#xd;
@@ -180,7 +173,7 @@
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{&#xd;
-    &quot;name&quot;: &quot;nic-team03-perf-${__Random(1,9999)}&quot;,&#xd;
+    &quot;name&quot;: &quot;nic-team03-perf-${BUILD_ID}-${__Random(1,9999)}&quot;,&#xd;
     &quot;zone_id&quot;: &quot;0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0&quot;,&#xd;
     &quot;attached_subnet_id&quot;: &quot;${subnet_id}&quot;,&#xd;
     &quot;dr&quot;: false,&#xd;
@@ -212,7 +205,7 @@
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{&#xd;
-    &quot;name&quot;: &quot;vm-team03-performance-${__Random(1,9999)}&quot;,&#xd;
+    &quot;name&quot;: &quot;vm-team03-performance-${BUILD_ID}-${__Random(1,9999)}&quot;,&#xd;
     &quot;zone_id&quot;: &quot;0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0&quot;,&#xd;
     &quot;instance_type_id&quot;: &quot;830e2041-d477-4058-a65c-386a93ead237&quot;,&#xd;
     &quot;username&quot;: &quot;team03&quot;,&#xd;
