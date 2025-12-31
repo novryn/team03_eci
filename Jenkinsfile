@@ -20,15 +20,15 @@ pipeline {
                     chmod +x performance/scripts/run_jmeter.sh
 
                     bash performance/scripts/run_jmeter.sh \
-                      vm_list_load \
-                      vm_create_delete \
-                      network_interface_list_load \
-                      blk_get_load \
-                      blk_get_spike \
-                      object/buckets \
-                      object/user_grants \
-                      object/users \
-                      _jenkins
+                    vm_list_load \
+                    vm_create_delete \
+                    network_interface_list_load \
+                    blk_get_load \
+                    blk_get_spike \
+                    object/buckets \
+                    object/user_grants \
+                    object/users \
+                    _jenkins 
                     '''
                 }
             }

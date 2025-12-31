@@ -20,7 +20,6 @@ fi
 export PYTHONPATH="$(pwd)"
 
 for JMX_NAME in "${JMX_NAMES[@]}"; do
-  # 🔑 결과용 이름은 flat 하게 변환
   SAFE_NAME="${JMX_NAME//\//_}"
 
   RESULT_JTL="performance/result/${SAFE_NAME}${SUFFIX}.jtl"
@@ -37,13 +36,15 @@ for JMX_NAME in "${JMX_NAMES[@]}"; do
       -t "performance/jmx/${JMX_NAME}.jmx" \
       -l "$RESULT_JTL" \
       -e -o "$REPORT_DIR" \
-      -JECI_ACCESS_TOKEN="$ECI_ACCESS_TOKEN"
+      -JECI_ACCESS_TOKEN="$ECI_ACCESS_TOKEN" \
+      -JBUILD_ID="$BUILD_ID"
   else
     echo "[INFO] Detected Unix-like JMeter"
     "$JMETER_BIN" -n \
       -t "performance/jmx/${JMX_NAME}.jmx" \
       -l "$RESULT_JTL" \
       -e -o "$REPORT_DIR" \
-      -JECI_ACCESS_TOKEN="$ECI_ACCESS_TOKEN"
+      -JECI_ACCESS_TOKEN="$ECI_ACCESS_TOKEN" \
+      -JBUILD_ID="$BUILD_ID"
   fi
 done
