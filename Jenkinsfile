@@ -20,11 +20,23 @@ pipeline {
                     chmod +x performance/scripts/run_jmeter.sh
 
                     bash performance/scripts/run_jmeter.sh \
-                      vm_list_load \
-                      vm_create_delete \
+                      blk_sched_get_load \
+                      blk_sched_get_spike \
+                      blk_snap_get_load \
+                      blk_snap_get_spike \
+                      blk_stor_get_load \
+                      blk_stor_get_spike \
+                      ct_vm_get_load \
+                      ct_vm_get_spike \
                       nt_nic_get_load \
-                      blk_get_load \
-                      blk_get_spike \
+                      nt_nic_get_spike \
+                      nt_pip_get_load \
+                      nt_pip_get_spike \
+                      nt_sbnt_get_load \
+                      nt_sbnt_get_spike \
+                      nt_vnet_get_load \
+                      nt_vnet_get_spike \
+                      vm_create_delete \
                       object/buckets \
                       object/user_grants \
                       object/users \
@@ -39,36 +51,31 @@ pipeline {
                 sh '''
                 cd project_root
 
-                echo "=== VERIFY: vm_list_load ==="
                 export REQUIRE_GET=true
-                python analyze_result.py performance/result/vm_list_load_jenkins.jtl
 
-                echo "=== VERIFY: vm_create_delete ==="
+                python analyze_result.py performance/result/blk_sched_get_load_jenkins.jtl
+                python analyze_result.py performance/result/blk_sched_get_spike_jenkins.jtl
+                python analyze_result.py performance/result/blk_snap_get_load_jenkins.jtl
+                python analyze_result.py performance/result/blk_snap_get_spike_jenkins.jtl
+                python analyze_result.py performance/result/blk_stor_get_load_jenkins.jtl
+                python analyze_result.py performance/result/blk_stor_get_spike_jenkins.jtl
+                python analyze_result.py performance/result/ct_vm_get_load_jenkins.jtl
+                python analyze_result.py performance/result/ct_vm_get_spike_jenkins.jtl
+                python analyze_result.py performance/result/nt_nic_get_load_jenkins.jtl
+                python analyze_result.py performance/result/nt_nic_get_spike_jenkins.jtl
+                python analyze_result.py performance/result/nt_pip_get_load_jenkins.jtl
+                python analyze_result.py performance/result/nt_pip_get_spike_jenkins.jtl
+                python analyze_result.py performance/result/nt_sbnt_get_load_jenkins.jtl
+                python analyze_result.py performance/result/nt_sbnt_get_spike_jenkins.jtl
+                python analyze_result.py performance/result/nt_vnet_get_load_jenkins.jtl
+                python analyze_result.py performance/result/nt_vnet_get_spike_jenkins.jtl
+
                 export REQUIRE_GET=false
                 python analyze_result.py performance/result/vm_create_delete_jenkins.jtl
 
-                echo "=== VERIFY: network_interface_list_load ==="
-                export REQUIRE_GET=true
-                python analyze_result.py performance/result/network_interface_list_load_jenkins.jtl
-
-                echo "=== VERIFY: blk_get_load ==="
-                export REQUIRE_GET=true
-                python analyze_result.py performance/result/blk_get_load_jenkins.jtl
-
-                echo "=== VERIFY: blk_get_spike ==="
-                export REQUIRE_GET=true
-                python analyze_result.py performance/result/blk_get_spike_jenkins.jtl
-
-                echo "=== VERIFY: object/buckets ==="
                 export REQUIRE_GET=true
                 python analyze_result.py performance/result/object_buckets_jenkins.jtl
-
-                echo "=== VERIFY: object/user_grants ==="
-                export REQUIRE_GET=true
                 python analyze_result.py performance/result/object_user_grants_jenkins.jtl
-
-                echo "=== VERIFY: object/users ==="
-                export REQUIRE_GET=true
                 python analyze_result.py performance/result/object_users_jenkins.jtl
                 '''
             }
