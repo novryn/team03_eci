@@ -63,8 +63,8 @@ def verify_jtl(jtl_path: str) -> None:
             elapsed_times.append(int(row["elapsed"]))
             timestamps.append(int(row["timeStamp"]))
 
-            label = row.get("label", "").lower()
-            if "get" in label:
+            label = row.get("label", "")
+            if label.startswith("GET_"):
                 get_count += 1
 
             response = row.get("responseData", "") or row.get("responseMessage", "")
@@ -73,8 +73,6 @@ def verify_jtl(jtl_path: str) -> None:
 
     if total == 0:
         raise AssertionError("JTL file is empty")
-
-
 
     error_rate = failed / total
     avg = mean(elapsed_times)
@@ -91,8 +89,6 @@ def verify_jtl(jtl_path: str) -> None:
         else None
     )
 
-
-
     logger.info("====== Performance Metrics ======")
     logger.info("Total Requests        : %d", total)
     logger.info("Total TPS             : %.2f (threshold: %d)", total_tps, TOTAL_TPS_THRESHOLD)
@@ -108,8 +104,6 @@ def verify_jtl(jtl_path: str) -> None:
 
     logger.info("================================")
 
-
-  
     assert error_rate < ERROR_RATE_THRESHOLD, f"Error rate too high: {error_rate:.4f}"
     assert avg < AVG_MS_THRESHOLD, f"Average response time too high: {avg:.2f}ms"
     assert p95 < P95_MS_THRESHOLD, f"P95 too high: {p95:.2f}ms"
