@@ -157,7 +157,7 @@ vars.put(&quot;BLOCK_ID&quot;, blockId)</stringProp>
           </collectionProp>
         </HeaderManager>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="sched_post">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST_sched">
           <stringProp name="HTTPSampler.domain">portal.gov.elice.cloud</stringProp>
           <stringProp name="HTTPSampler.protocol">https</stringProp>
           <stringProp name="HTTPSampler.path">api/user/resource/storage/block_storage/snapshot_scheduler</stringProp>
@@ -275,7 +275,7 @@ if (id != null) {
           </collectionProp>
         </HeaderManager>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="snap_get">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET_snap">
           <stringProp name="HTTPSampler.domain">portal.gov.elice.cloud</stringProp>
           <stringProp name="HTTPSampler.protocol">https</stringProp>
           <stringProp name="HTTPSampler.path">api/user/resource/storage/block_storage/snapshot_scheduler</stringProp>
@@ -436,7 +436,7 @@ if (id != null) {
             <boolProp name="CounterConfig.per_user">false</boolProp>
           </CounterConfig>
           <hashTree/>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="sched_del">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="DELETE_sched">
             <stringProp name="HTTPSampler.domain">portal.gov.elice.cloud</stringProp>
             <stringProp name="HTTPSampler.protocol">https</stringProp>
             <stringProp name="HTTPSampler.path">api/user/resource/storage/block_storage/snapshot_scheduler/${__P(G_SCHD_ID_${idx})}</stringProp>
