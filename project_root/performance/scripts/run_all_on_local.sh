@@ -35,9 +35,9 @@ bash performance/scripts/run_jmeter.sh \
   nt_vnet_get_load \
   nt_vnet_get_spike \
   vm_create_delete \
-  obj_actbuc_get_load \
-  obj_actgrants_get_load \
-  obj_actusers_get_load \
+  object/buckets \
+  object/user_grants \
+  object/users \
   _local
 
 echo "=== VERIFY RESULTS ==="
@@ -62,8 +62,8 @@ $PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_sbnt_get
 $PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_sbnt_get_spike_local.jtl || true
 $PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_vnet_get_load_local.jtl || true
 $PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_vnet_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/obj_actbuc_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/obj_actgrants_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/obj_actusers_get_load_local.jtl || true
+$PYTHON_CMD performance/scripts/analyze_result.py performance/result/object_buckets_local.jtl || true
+$PYTHON_CMD performance/scripts/analyze_result.py performance/result/object_user_grants_local.jtl || true
+$PYTHON_CMD performance/scripts/analyze_result.py performance/result/object_users_local.jtl || true
 
 echo "=== DONE ==="
