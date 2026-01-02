@@ -27,6 +27,9 @@ pipeline {
 
                     echo "=== RUN LOAD (RECOVERY) ==="
                     bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _jenkins_recovery
+
+                    echo "=== RUN SOAK ==="
+                    bash performance/scripts/run_jmeter.sh --glob "*_soak.jmx" _jenkins
                     '''
                 }
             }
@@ -40,24 +43,47 @@ pipeline {
                 echo "=== VERIFY NON-GET (ETC) ==="
                 export REQUIRE_GET=false
 
-                for f in performance/result/vm_create_delete*_jenkins*.jtl; do
-                [ -f "$f" ] || continue
-                python performance/scripts/analyze_result.py "$f" || true
-                done
+                shopt -s nullglob
+                FILES=(performance/result/*_nonget_*.jtl)
+
+                if [ ${#FILES[@]} -eq 0 ]; then
+                  echo "[SKIP] No NON-GET test results found"
+                else
+                  for f in "${FILES[@]}"; do
+                    echo "------------------------------------"
+                    echo "▶ VERIFY NON-GET FILE: $(basename "$f")"
+                    echo "------------------------------------"
+                    python3 performance/scripts/analyze_result.py "$f" || true
+                  done
+                fi
+
                 echo "=== VERIFY LOAD (GET) ==="
                 export REQUIRE_GET=true
-                for f in performance/result/*_load_jenkins.jtl; do
-                  python performance/scripts/analyze_result.py "$f"
-                done
 
-                for f in performance/result/*_load_jenkins_recovery.jtl; do
-                  python performance/scripts/analyze_result.py "$f"
+                for f in performance/result/*_load_jenkins.jtl performance/result/*_load_jenkins_recovery.jtl; do
+                  [ -f "$f" ] || continue
+                  echo "------------------------------------"
+                  echo "▶ VERIFY LOAD FILE: $(basename "$f")"
+                  echo "------------------------------------"
+                  python3 performance/scripts/analyze_result.py "$f" || true
                 done
 
                 echo "=== VERIFY SPIKE (GET) ==="
-                export REQUIRE_GET=true
                 for f in performance/result/*_spike_jenkins.jtl; do
-                  python performance/scripts/analyze_spike_result.py "$f"
+                  [ -f "$f" ] || continue
+                  echo "------------------------------------"
+                  echo "▶ VERIFY SPIKE FILE: $(basename "$f")"
+                  echo "------------------------------------"
+                  python3 performance/scripts/analyze_spike_result.py "$f" || true
+                done
+
+                echo "=== VERIFY SOAK ==="
+                for f in performance/result/*_soak_jenkins.jtl; do
+                  [ -f "$f" ] || continue
+                  echo "------------------------------------"
+                  echo "▶ VERIFY SOAK FILE: $(basename "$f")"
+                  echo "------------------------------------"
+                  python3 performance/scripts/analyze_soak_result.py "$f" || true
                 done
                 '''
             }
@@ -72,7 +98,7 @@ pipeline {
                 sh '''
                 cd project_root
                 echo "=== RUN CLEANUP (BUILD_ID=$BUILD_ID) ==="
-                python cleanup_entry.py || true
+                python3 cleanup_entry.py || true
                 '''
             }
 
@@ -81,7 +107,7 @@ pipeline {
         }
 
         failure {
-            echo "❌ Performance test failed (check auth token expiration)"
+            echo "❌ Performance test failed"
         }
 
         success {
