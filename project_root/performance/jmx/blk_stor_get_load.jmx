@@ -54,7 +54,7 @@
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{&#xd;
-	&quot;name&quot;: &quot;team3_for_performance_${__Random(1,9999,rand_val)}&quot;,&#xd;
+	&quot;name&quot;: &quot;team3_for_performance_${BUILD_ID}_${__Random(1,9999,rand_val)}&quot;,&#xd;
      &quot;zone_id&quot;: &quot;0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0&quot;,&#xd;
      &quot;size_gib&quot;: 10,&#xd;
      &quot;dr&quot;: false,&#xd;
@@ -124,7 +124,7 @@ if (id != null) {
           </collectionProp>
         </HeaderManager>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="block_get">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET_block">
           <stringProp name="HTTPSampler.domain">portal.gov.elice.cloud</stringProp>
           <stringProp name="HTTPSampler.protocol">https</stringProp>
           <stringProp name="HTTPSampler.path">api/user/resource/storage/block_storage</stringProp>

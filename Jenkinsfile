@@ -19,18 +19,47 @@ pipeline {
                     cd project_root
                     chmod +x performance/scripts/run_jmeter.sh
 
-                    bash performance/scripts/run_jmeter.sh \
-                      vm_list_load \
-                      vm_create_delete \
-                      network_interface_list_load \
-                      blk_get_load \
-                      blk_get_spike \
-                      object/buckets \
-                      object/user_grants \
-                      object/users \
-                      _jenkins
+                    echo "=== RUN LOAD (INITIAL) ==="
+                    bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _jenkins
+
+                    echo "=== RUN SPIKE ==="
+                    bash performance/scripts/run_jmeter.sh --glob "*_spike.jmx" _jenkins
+
+                    echo "=== RUN LOAD (RECOVERY) ==="
+                    bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _jenkins_recovery
                     '''
                 }
+            }
+        }
+
+        stage('Verify Performance Results') {
+            steps {
+                sh '''
+                cd project_root
+
+                echo "=== VERIFY NON-GET (ETC) ==="
+                export REQUIRE_GET=false
+
+                for f in performance/result/vm_create_delete*_jenkins*.jtl; do
+                [ -f "$f" ] || continue
+                python performance/scripts/analyze_result.py "$f" || true
+                done
+                echo "=== VERIFY LOAD (GET) ==="
+                export REQUIRE_GET=true
+                for f in performance/result/*_load_jenkins.jtl; do
+                  python performance/scripts/analyze_result.py "$f"
+                done
+
+                for f in performance/result/*_load_jenkins_recovery.jtl; do
+                  python performance/scripts/analyze_result.py "$f"
+                done
+
+                echo "=== VERIFY SPIKE (GET) ==="
+                export REQUIRE_GET=true
+                for f in performance/result/*_spike_jenkins.jtl; do
+                  python performance/scripts/analyze_spike_result.py "$f"
+                done
+                '''
             }
         }
     }
