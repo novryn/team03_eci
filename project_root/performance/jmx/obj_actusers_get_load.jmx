@@ -9,14 +9,14 @@
             <stringProp name="Argument.value">${__P(BUILD_ID,${__time(,)})}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
+          <elementProp name="ZONE_ID" elementType="Argument">
+            <stringProp name="Argument.name">ZONE_ID</stringProp>
+            <stringProp name="Argument.value">${__P(ZONE_ID)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
           <elementProp name="USER_ID" elementType="Argument">
             <stringProp name="Argument.name">USER_ID</stringProp>
             <stringProp name="Argument.value"></stringProp>
-            <stringProp name="Argument.metadata">=</stringProp>
-          </elementProp>
-          <elementProp name="ZONE_ID" elementType="Argument">
-            <stringProp name="Argument.name">ZONE_ID</stringProp>
-            <stringProp name="Argument.value">1</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
         </collectionProp>
@@ -67,7 +67,7 @@
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{
-  "zone_id": ${ZONE_ID},
+  "zone_id": "${ZONE_ID}",
   "name": "test-user-load-${BUILD_ID}",
   "tags": {}
 }</stringProp>
