@@ -15,55 +15,64 @@ fi
 
 echo "[INFO] Using Python command: $PYTHON_CMD"
 
-echo "=== RUN JMETER (LOCAL) ==="
 
-bash performance/scripts/run_jmeter.sh \
-  blk_sched_get_load \
-  blk_sched_get_spike \
-  blk_snap_get_load \
-  blk_snap_get_spike \
-  blk_stor_get_load \
-  blk_stor_get_spike \
-  ct_vm_get_load \
-  ct_vm_get_spike \
-  nt_nic_get_load \
-  nt_nic_get_spike \
-  nt_pip_get_load \
-  nt_pip_get_spike \
-  nt_sbnt_get_load \
-  nt_sbnt_get_spike \
-  nt_vnet_get_load \
-  nt_vnet_get_spike \
-  vm_create_delete \
-  object/buckets \
-  object/user_grants \
-  object/users \
-  _local
+START_TIME=$(date +%s)
+START_TIME_HUMAN=$(date "+%Y-%m-%d %H:%M:%S")
 
-echo "=== VERIFY RESULTS ==="
+echo "===================================="
+echo "🚀 PERFORMANCE TEST START"
+echo "Start Time: $START_TIME_HUMAN"
+echo "===================================="
 
+
+echo "=== RUN LOAD (INITIAL) ==="
+bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _local
+
+echo "=== RUN SPIKE ==="
+bash performance/scripts/run_jmeter.sh --glob "*_spike.jmx" _local
+
+echo "=== RUN LOAD (RECOVERY) ==="
+bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _local_recovery
+
+
+echo "=== VERIFY NON-GET (ETC) ==="
 export REQUIRE_GET=false
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/vm_create_delete_local.jtl || true
 
+for f in performance/result/vm_create_delete*_local.jtl; do
+  [ -f "$f" ] || continue
+  $PYTHON_CMD performance/scripts/analyze_result.py "$f" || true
+done
+
+
+echo "=== VERIFY LOAD (GET) ==="
 export REQUIRE_GET=true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/blk_sched_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/blk_sched_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/blk_snap_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/blk_snap_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/blk_stor_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/blk_stor_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/ct_vm_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/ct_vm_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_nic_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_nic_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_pip_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_pip_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_sbnt_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_sbnt_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_vnet_get_load_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/nt_vnet_get_spike_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/object_buckets_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/object_user_grants_local.jtl || true
-$PYTHON_CMD performance/scripts/analyze_result.py performance/result/object_users_local.jtl || true
+for f in performance/result/*_load_local.jtl; do
+  $PYTHON_CMD performance/scripts/analyze_result.py "$f" || true
+done
+
+for f in performance/result/*_load_local_recovery.jtl; do
+  $PYTHON_CMD performance/scripts/analyze_result.py "$f" || true
+done
+
+echo "=== VERIFY SPIKE (GET) ==="
+export REQUIRE_GET=true
+for f in performance/result/*_spike_local.jtl; do
+  $PYTHON_CMD performance/scripts/analyze_spike_result.py "$f" || true
+done
 
 echo "=== DONE ==="
+
+
+END_TIME=$(date +%s)
+END_TIME_HUMAN=$(date "+%Y-%m-%d %H:%M:%S")
+DURATION=$((END_TIME - START_TIME))
+
+HOURS=$((DURATION / 3600))
+MINUTES=$(((DURATION % 3600) / 60))
+SECONDS=$((DURATION % 60))
+
+echo "===================================="
+echo "🏁 PERFORMANCE TEST END"
+echo "End Time:   $END_TIME_HUMAN"
+printf "⏱ Duration: %02d:%02d:%02d (HH:MM:SS)\n" $HOURS $MINUTES $SECONDS
+echo "===================================="
