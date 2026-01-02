@@ -1,0 +1,97 @@
+import os
+import pytest
+from selenium.webdriver.common.keys import Keys
+from dotenv import load_dotenv
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from src.pages.login_page import LoginPage
+from src.pages.base_page import BasePage
+from src.utils import locator
+
+load_dotenv()
+
+@pytest.fixture(scope="session")
+def driver():
+    options = webdriver.ChromeOptions()
+    driver = webdriver.Chrome(options=options)
+    driver.maximize_window()
+    yield driver
+    driver.quit()
+
+@pytest.fixture(scope="session")
+def logged_in_setup(driver):
+
+    user_id = os.getenv("ECI_USERNAME")
+    user_pw = os.getenv("ECI_PASSWORD")
+    
+    login_page = LoginPage(driver)
+    
+    driver.get("https://qatrack.elice.io/eci/home") 
+    
+    login_page.login(username=user_id, password_value=user_pw)
+    
+    yield driver
+
+@pytest.fixture(autouse=True)
+def go_to_main_after_test(driver):
+    yield
+    try:
+        driver.get("https://qatrack.elice.io/eci/home")
+    except Exception:
+        pass
+
+@pytest.fixture
+def vnet_setup(logged_in_setup):
+    driver = logged_in_setup
+    page = BasePage(driver)
+    target_vnet_name = "vnet-team03-e2etest"
+
+    page.click(locator.NETWORK_BTN)
+    page.click(locator.VNET_BTN)
+    page.click(locator.VNET_CREATE_BTN)
+
+    name_input = page.wait_visibility_element(locator.NAME_INPUT)
+    name_input.send_keys(Keys.CONTROL + "a")
+    name_input.send_keys(Keys.BACKSPACE)
+    name_input.send_keys(target_vnet_name)
+
+    page.click(locator.SUBMIT_BTN)
+
+    success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_vnet_name}']")
+    page.wait_visibility_element(success_xpath)
+
+    yield driver
+
+@pytest.fixture
+def subnet_setup(logged_in_setup):
+    """가상 네트워크 생성 후, 서브넷까지 생성된 상태를 제공"""
+    driver = logged_in_setup
+    page = BasePage(driver)
+    
+    target_vnet_name = "vnet-team03-e2etest"
+    target_subnet_name = "subnet-team03-e2etest"
+
+    # 1. 메뉴 이동 및 생성 창 열기
+    page.click(locator.NETWORK_BTN)
+    page.click(locator.SUBNET_BTN)
+    page.click(locator.SUBNET_CREATE_BTN)
+
+    # 2. 이름 입력
+    name_input = page.wait_visibility_element(locator.NAME_INPUT)
+    name_input.send_keys(Keys.CONTROL + "a")
+    name_input.send_keys(Keys.BACKSPACE)
+    name_input.send_keys(target_subnet_name)
+
+    # 3. 가상 네트워크 드롭다운 선택
+    page.click(locator.VNET_DROPDOWN)
+    vnet_option_xpath = (By.XPATH, f"//li[@role='option' and contains(., '{target_vnet_name}')]")
+    page.click(vnet_option_xpath)
+    
+    # 4. 생성 버튼 클릭
+    page.click(locator.SUBMIT_BTN)
+
+    # 5. 목록에서 생성 확인 (안정성을 위해 대기)
+    success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_subnet_name}']")
+    page.wait_visibility_element(success_xpath)
+
+    yield driver
