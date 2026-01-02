@@ -7,6 +7,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from src.utils import locator
 from src.pages.base_page import BasePage
 
+
 def test_vnet_create(logged_in_setup):
     driver = logged_in_setup
     wait = WebDriverWait(driver, 10)
@@ -33,6 +34,7 @@ def test_vnet_create(logged_in_setup):
         (By.XPATH, f"//tbody/tr/td[text()='{target_vnet_name}']")
     ))
     assert success_element.is_displayed()
+
 
 def test_subnet_create(logged_in_setup):
     driver = logged_in_setup
@@ -62,3 +64,63 @@ def test_subnet_create(logged_in_setup):
     success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_subnet_name}']")
     success_element = page.wait_visibility_element(success_xpath)
     assert success_element.is_displayed()
+
+
+def test_nic_create(logged_in_setup):
+    driver = logged_in_setup
+    page = BasePage(driver)
+    target_subnet_name = "subnet-team03-e2etest"
+    target_nic_name = "nic-team03-e2etest"
+
+    page.click(locator.NETWORK_BTN)
+    page.click(locator.NIC_BTN)
+    page.click(locator.NIC_CREATE_BTN)
+
+    name_input = page.wait_visibility_element(locator.NAME_INPUT)
+    name_input.clear()
+
+    if name_input.get_attribute("value") != "":
+        name_input.send_keys(Keys.CONTROL + "a")
+        name_input.send_keys(Keys.BACKSPACE)
+
+    name_input.send_keys(target_nic_name)
+    assert name_input.get_attribute("value") == target_nic_name
+
+    page.click(locator.SUBNET_DROPDOWN)
+    subnet_option_xpath = (By.XPATH, f"//li[@role='option' and contains(., '{target_subnet_name}')]")
+    page.click(subnet_option_xpath)
+    page.click(locator.SUBMIT_BTN)
+
+    success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_nic_name}']")
+    success_element = page.wait_visibility_element(success_xpath)
+    assert success_element.is_displayed()
+
+
+def test_storage_create(logged_in_setup):
+    driver = logged_in_setup
+    page = BasePage(driver)
+    target_storage_name = "disk-team03-e2etest"
+
+    page.click(locator.STORAGE_BTN)
+    page.click(locator.BLK_STORAGE_BTN)
+    page.click(locator.BLK_CREATE_BTN)
+
+    name_input = page.wait_visibility_element(locator.NAME_INPUT)
+    name_input.clear()
+
+    if name_input.get_attribute("value") != "":
+        name_input.send_keys(Keys.CONTROL + "a")
+        name_input.send_keys(Keys.BACKSPACE)
+    
+    name_input.send_keys(target_storage_name)
+    assert name_input.get_attribute("value") == target_storage_name
+
+    page.click(locator.DISK_DROPDOWN)
+    page.click(locator.IMAGE_OPTION)
+    page.click(locator.SUBMIT_BTN)
+
+    success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_storage_name}']")
+    success_element = page.wait_visibility_element(success_xpath)
+    assert success_element.is_displayed()
+
+
