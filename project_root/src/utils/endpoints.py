@@ -5,7 +5,7 @@ class Endpoints:
     #가상머신
     VIRTUAL_MACHINE = f"{BASE_URL}/user/resource/compute/virtual_machine"
     METRIC = f"{BASE_URL}/user/metric/virtual_machine"
-    CLUSTER = f"{BASE_URL}//user/resource/compute/virtual_cluster"   
+    CLUSTER = f"{BASE_URL}/user/resource/compute/virtual_cluster"   
     @staticmethod
     def metric_url(vm_id, metric_type):
         return f"{Endpoints.METRIC}/{vm_id}/{metric_type}"
