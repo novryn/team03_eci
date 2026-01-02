@@ -38,7 +38,7 @@ def test_ct_002_vm_status_mapping_and_count(api_client):
 #CT-003 ~ CT-007
 @pytest.mark.parametrize("metric_type", ["cpu","nvidia_gpu", "memory", "network", "block_storage"])
 def test_ct_003_ct_007_vm_metrics_common(api_client, metric_type):
-    vm_id = "33776e2b-5899-4898-833d-19883932388a"
+    vm_id = "b754bfc7-c1f4-4be2-9e28-994ea22e9a4b"
     url = Endpoints.metric_url(vm_id, metric_type)
     params = get_common_metric_params(minutes_ago=120)
 
@@ -49,7 +49,6 @@ def test_ct_003_ct_007_vm_metrics_common(api_client, metric_type):
     metric_list = data.get("data") if data.get("data") is not None else data.get("metrics", [])
 
     if not metric_list:
-        print("   ⚠️ 데이터 없음")
         return
 
     processed_values = []
