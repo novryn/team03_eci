@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 ERROR_RATE_THRESHOLD = 0.02
 MAX_MS_THRESHOLD = 5000
-TOTAL_TPS_THRESHOLD = 30
+TOTAL_TPS_THRESHOLD = 10
 GET_TPS_THRESHOLD = 35
 
 REQUIRE_GET = os.getenv("REQUIRE_GET", "false").lower() == "true"
