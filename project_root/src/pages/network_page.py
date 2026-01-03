@@ -1,4 +1,5 @@
 from selenium.webdriver.common.by import By
+from src.pages.base_page import BasePage
 
 locators = {
     "network_menu" : 
@@ -15,5 +16,22 @@ locators = {
     "submit_pip_button": (By.CSS_SELECTOR,"button[type='submit']"),
     "edit_pip_button": (By.XPATH,"//button[normalize-space()='수정']"),
     "delete_pip_button": (By.XPATH,"//button[normalize-space()='삭제']"),
-
+    "nic_autocomplete_input": (By.CSS_SELECTOR,"input[role='combobox']"),
 }
+
+
+
+
+class PublicIpListPage(BasePage):
+    IP_CELLS = (By.CSS_SELECTOR, "tbody tr td:first-child")
+
+    def get_all_public_ips(self) -> set[str]:
+        cells = self.find_elements(self.IP_CELLS)
+        return {cell.text.strip() for cell in cells if cell.text.strip()}
+
+    def open_detail_by_ip(self, ip: str):
+        cell = self.driver.find_element(
+            By.XPATH, f"//tbody/tr/td[1][text()='{ip}']"
+        )
+        cell.click()
+
