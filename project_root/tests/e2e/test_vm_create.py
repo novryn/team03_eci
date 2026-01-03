@@ -6,6 +6,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from src.utils import locator
 from src.pages.base_page import BasePage
+from selenium.webdriver.common.action_chains import ActionChains
 
 
 def test_vnet_create(logged_in_setup):
@@ -124,3 +125,51 @@ def test_storage_create(logged_in_setup):
     assert success_element.is_displayed()
 
 
+def test_vm_create(logged_in_setup):
+    driver = logged_in_setup
+    page = BasePage(driver)
+    target_vm_name = "vm-team03-e2etest"
+    username = "team03"
+    password = "admin1212!@"
+    confirm_password = "admin1212!@"
+    target_subnet_name = "subnet-team03-e2etest"
+    target_storage_name = "disk-team03-e2etest"
+
+    page.click(locator.COMPUTE_BTN)
+    page.click(locator.VM_BTN)
+    page.click(locator.VM_CREATE_BTN)
+
+    name_input = page.wait_visibility_element(locator.NAME_INPUT)
+    name_input.clear()
+
+    if name_input.get_attribute("value") != "":
+        name_input.send_keys(Keys.CONTROL + "a")
+        name_input.send_keys(Keys.BACKSPACE)
+
+    name_input.send_keys(target_vm_name)
+    assert name_input.get_attribute("value") == target_vm_name
+
+    page.click(locator.INSTANCE_BTN)
+
+    username_input = page.wait_visibility_element(locator.USERNAME_INPUT)
+    username_input.send_keys(username)
+
+    page.scroll_and_type(locator.PASSWORD_INPUT, password)
+    page.scroll_and_type(locator.CONFIRM_PASSWORD_INPUT, confirm_password)
+
+    page.click(locator.NETWORKING_TAB)
+    page.click(locator.SUBNET_INPUT)
+    subnet_option_xpath = (By.XPATH, f"//li[@role='option' and contains(., '{target_subnet_name}')]")
+    page.click(subnet_option_xpath)
+
+    page.click(locator.STORAGE_TAB)
+    page.click(locator.BLK_STORAGE_INPUT)
+    storage_option_xpath = (By.XPATH, f"//li[@role='option' and contains(., '{target_storage_name}')]")
+    page.click(storage_option_xpath)
+
+    page.click(locator.REVIEW_CREATE_TAB)
+    page.click(locator.VM_FINAL_CREATE_BTN)
+
+    success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_vm_name}']")
+    success_element = page.wait_visibility_element(success_xpath)
+    assert success_element.is_displayed()
