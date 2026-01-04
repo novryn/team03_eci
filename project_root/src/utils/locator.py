@@ -37,3 +37,20 @@ EDIT_BTN = (By.XPATH, "//button[normalize-space()='수정']")
 SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
 DELETE_BTN = (By.XPATH, "//button[normalize-space()='삭제']")
 CONFIRM_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedError")
+
+
+# 가상 클러스터
+COMPUTE_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='컴퓨트']]")
+VIRTUAL_CLUSTER_BTN = (By.XPATH, "//div[@role='button']//span[normalize-space()='가상 클러스터']")
+VC_CREATE_BTN = (By.XPATH, "//button[contains(., '가상 클러스터 생성')]")
+VC_NAME_INPUT = (By.CSS_SELECTOR, "input[name='name']")
+VC_AZ_DROPDOWN = (By.ID, "mui-component-select-zoneId")
+VC_AZ_OPTION_XPATH = "//li[@role='option' and normalize-space()='{}']"
+VC_INSTANCE_ROW_XPATH = "//tr[.//td[normalize-space()='{}']]"
+VC_SAVE_BTN = (By.XPATH, "//button[@type='submit' and normalize-space()='저장']")
+VC_ROW_NAME_XPATH = "//tbody//tr//td[normalize-space()='{}']"
+VC_EDIT_BTN = (By.XPATH, "//button[normalize-space()='수정']")
+VC_DELETE_BTN = (By.XPATH, "//button[normalize-space()='삭제']")
+VC_DELETE_MODAL = (By.XPATH, "//div[@role='dialog']")
+VC_DELETE_CHECKBOX_LABEL = (By.XPATH, "//div[@role='dialog']//label[contains(., '가상 클러스터')]")
+VC_MODAL_DELETE_BTN = (By.XPATH, "//div[@role='dialog']//button[normalize-space()='삭제']")

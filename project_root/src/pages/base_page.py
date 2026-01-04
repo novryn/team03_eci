@@ -33,5 +33,8 @@ class BasePage:
         self.wait.until(EC.url_contains(text))
 
 
+    #가상클러스터
+    def wait_invisible(self, locator):
+        return self.wait.until(EC.invisibility_of_element_located(locator))
     
     
