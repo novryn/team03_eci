@@ -1,75 +1,73 @@
-from selenium import webdriver
+import pytest
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+from src.pages.base_page import BasePage
+from src.utils import locator
 import time
-from src.utils.e2e_helpers import wait_and_click, wait_and_input, wait_for_text
 
 
-def test_snapshot_e2e():
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+def test_sc_016_snapshot_crud(logged_in_setup,storage_setup):
+    driver = logged_in_setup
+    page = BasePage(driver)
 
-    try:
-        # 0. 접속
-        driver.get("https://YOUR-SERVICE-URL")
+    snapshot_name = "team03_e2e"
+    updated_snapshot_name = "team03_e2e_edit"
 
-        ### 1. 사이드바 > 블록스토리지 클릭
-        wait_and_click(driver, By.LINK_TEXT, "블록스토리지")
+    # 1. 사이드바 > 블록스토리지 > 스냅샷
+    page.click(locator.STORAGE_BTN)
+    page.click(locator.SNAP_BTN)
 
-        ### 2. 스냅샷 탭 클릭
-        wait_and_click(driver, By.LINK_TEXT, "스냅샷")
+    # 2. 스냅샷 생성 버튼
+    page.click(locator.SNAP_CREATE_BTN)
 
-        ### 3. 스냅샷 생성 버튼 클릭
-        wait_and_click(driver, By.NAME, "createSnapshot")  # 1순위: name
-        # 없으면:
-        # wait_and_click(driver, By.CSS_SELECTOR, "button.snapshot-create")
+    # # 3. 스냅샷 정보 입력
+    name_input = page.wait_visibility_element(locator.NAME_INPUT)
+    name_input.send_keys(Keys.CONTROL + "a")
+    name_input.send_keys(Keys.BACKSPACE)
+    name_input.send_keys(snapshot_name)
+    
+    page.click(locator.SNAP_BLK)
+    page.click(locator.SNAP_BLK_OPTION)
 
-        ### 4. 스냅샷 정보 입력
-        snapshot_name = "e2e-snapshot-test"
+    page.click(locator.SUBMIT_BTN)
+    page.wait_url_contains("/eci/block-storage/snapshot")
+    
+    # 4. 생성 확인
+    assert "/block-storage/snapshot" in page.current_url(),\
+        "⛔ test_sc_016_snapshot_crud - 스냅샷 생성 실패"
+    success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{snapshot_name}']")
+    page.wait_visibility_element(success_xpath)
 
-        wait_and_input(driver, By.NAME, "snapshotName", snapshot_name)
-        wait_and_input(driver, By.NAME, "zoneId", "zone-1")
-        wait_and_input(driver, By.NAME, "blockStorage", "block-001")
+    # 5. 생성된 스냅샷 클릭
+    page.click(success_xpath)
 
-        ### 5. 생성 버튼 클릭
-        wait_and_click(driver, By.NAME, "submit")
+    # 6. 수정
+    page.click(locator.EDIT_BTN)
 
-        ### 6. 목록에서 생성 확인
-        wait_for_text(driver, snapshot_name)
+    edit_input = page.wait_visibility_element(locator.NAME_INPUT)
+    edit_input.send_keys(Keys.CONTROL + "a")
+    edit_input.send_keys(Keys.BACKSPACE)
+    edit_input.send_keys(updated_snapshot_name)
 
-        ### 7. 생성된 스냅샷 클릭
-        wait_and_click(
-            driver,
-            By.XPATH,
-            f"//td[contains(text(), '{snapshot_name}')]"
-        )
+    page.click(locator.SAVE_BTN)
 
-        ### 8. 수정 버튼 클릭
-        wait_and_click(driver, By.NAME, "edit")
+    # 7. 수정 확인
+    updated_xpath = (By.XPATH, f"//tbody/tr/td[text()='{updated_snapshot_name}']")
+    page.wait_visibility_element(updated_xpath)
+    assert page.wait_visibility_element(updated_xpath), \
+    "⛔ test_sc_016_snapshot_crud - 스냅샷 수정 실패"
 
-        ### 9. 이름 수정 후 저장
-        updated_name = "e2e-snapshot-updated"
-        wait_and_input(driver, By.NAME, "snapshotName", updated_name)
-        wait_and_click(driver, By.NAME, "save")
+    # 8. 삭제 ---- 수정
+    # driver.execute_script(
+    #     "arguments[0].click();",
+    #     driver.find_element(locator.DELETE_BTN)
+    # )
+    # page.wait_clickable(locator.DELETE_BTN)
+    # page.click(locator.DELETE_BTN)
+    # page.click(locator.CONFIRM_DELETE_BTN)
+    # time.sleep(2)
 
-        ### 10. 수정 확인
-        wait_for_text(driver, updated_name)
-
-        ### 11. 삭제 버튼 클릭
-        wait_and_click(driver, By.NAME, "delete")
-
-        ### 12. 삭제 확인 팝업
-        wait_and_click(driver, By.NAME, "confirmDelete")
-
-        ### 13. 목록에서 삭제 확인
-        WebDriverWait(driver, 10).until_not(
-            EC.presence_of_element_located(
-                (By.XPATH, f"//*[contains(text(), '{updated_name}')]")
-            )
-        )
-
-        print("✅ E2E 스냅샷 시나리오 테스트 성공")
-
-    finally:
-        driver.quit()
+    # 9. 삭제 확인
+    page.wait.until_not(
+        lambda d: d.find_elements(By.XPATH, f"//td[text()='{updated_snapshot_name}']")
+    )
