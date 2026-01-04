@@ -28,6 +28,7 @@ BLK_CREATE_BTN = (By.XPATH, "//button[contains(., '블록 스토리지 생성')]
 DISK_DROPDOWN = (By.XPATH, "//div[@role='combobox' and contains(., '빈 디스크')]")
 IMAGE_OPTION = (By.CSS_SELECTOR, "li[data-value='image']")
 
+
 #가상머신
 COMPUTE_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='컴퓨트']]")
 VM_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='가상머신']]")
@@ -42,3 +43,7 @@ STORAGE_TAB = (By.CSS_SELECTOR, 'button[role="tab"]#simple-tab-2')
 BLK_STORAGE_INPUT = (By.CSS_SELECTOR, 'input[placeholder="블록 스토리지를 선택해주세요"]')
 REVIEW_CREATE_TAB = (By.CSS_SELECTOR, 'button[role="tab"]#simple-tab-3')
 VM_FINAL_CREATE_BTN = (By.CSS_SELECTOR, 'button.MuiLoadingButton-root.MuiButton-containedPrimary')
+VM_INFO_TITLE = (By.XPATH, "//h6[text()='가상머신 정보']")
+VM_EDIT_BTN = (By.XPATH, "//button[contains(., '수정')]")
+VM_NAME = (By.XPATH, "//td[text()='vm-team03-e2etest']")
+VM_SAVE_BTN = (By.XPATH, "//button[@type='submit' and text()='저장']")

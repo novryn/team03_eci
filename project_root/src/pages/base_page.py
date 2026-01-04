@@ -24,5 +24,11 @@ class BasePage:
 
     def scroll_and_type(self, locator, text):
         element = self.wait_visibility_element(locator)
-        actions = ActionChains(self.driver)
-        actions.move_to_element(element).click().send_keys(text).perform()
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+        try:
+            element.clear()
+            element.send_keys(text)
+        except Exception:
+            actions = ActionChains(self.driver)
+            actions.move_to_element(element).click().send_keys(text).perform()
+        
