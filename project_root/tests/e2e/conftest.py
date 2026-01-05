@@ -45,6 +45,15 @@ def go_to_main_after_test(driver):
 
 
 @pytest.fixture
+def hybrid_test_setup(api_client, logged_in_setup):
+    return {
+        'api': api_client,
+        'driver': logged_in_setup
+    }
+
+
+
+@pytest.fixture
 def vnet_setup(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)

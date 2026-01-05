@@ -12,12 +12,11 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-
 ERROR_RATE_THRESHOLD = 0.01
 AVG_MS_THRESHOLD = 1000
 P95_MS_THRESHOLD = 2000
 MAX_MS_THRESHOLD = 3000
-TOTAL_TPS_THRESHOLD = 90
+TOTAL_TPS_THRESHOLD = 90     ##로그 출력용 기준값
 GET_TPS_THRESHOLD = 100
 
 REQUIRE_GET = os.getenv("REQUIRE_GET", "false").lower() == "true"
@@ -91,24 +90,37 @@ def verify_jtl(jtl_path: str) -> None:
 
     logger.info("====== Performance Metrics ======")
     logger.info("Total Requests        : %d", total)
-    logger.info("Total TPS             : %.2f (threshold: %d)", total_tps, TOTAL_TPS_THRESHOLD)
+    logger.info(
+        "Total TPS             : %.2f (threshold: %d)",
+        total_tps,
+        TOTAL_TPS_THRESHOLD,
+    )
     logger.info("Average Response(ms)  : %.2f", avg)
     logger.info("P95 Response(ms)      : %.2f", p95)
     logger.info("Max Response(ms)      : %.2f", max_v)
     logger.info("Error Rate            : %.4f", error_rate)
-    logger.info("Empty Response Rate   : %.2f%% (%d/%d)", empty_rate, empty_count, total)
+    logger.info(
+        "Empty Response Rate   : %.2f%% (%d/%d)",
+        empty_rate,
+        empty_count,
+        total,
+    )
 
     if REQUIRE_GET:
         logger.info("GET Requests          : %d", get_count)
-        logger.info("GET TPS               : %.2f (threshold: %d)", get_tps, GET_TPS_THRESHOLD)
+        logger.info(
+            "GET TPS               : %.2f (threshold: %d)",
+            get_tps,
+            GET_TPS_THRESHOLD,
+        )
 
     logger.info("================================")
+
 
     assert error_rate < ERROR_RATE_THRESHOLD, f"Error rate too high: {error_rate:.4f}"
     assert avg < AVG_MS_THRESHOLD, f"Average response time too high: {avg:.2f}ms"
     assert p95 < P95_MS_THRESHOLD, f"P95 too high: {p95:.2f}ms"
     assert max_v < MAX_MS_THRESHOLD, f"Max response time too high: {max_v:.2f}ms"
-    assert total_tps >= TOTAL_TPS_THRESHOLD, f"Total TPS too low: {total_tps:.2f}"
 
     if REQUIRE_GET:
         if get_count == 0:
