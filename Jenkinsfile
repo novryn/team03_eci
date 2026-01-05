@@ -3,6 +3,12 @@ pipeline {
 
     stages {
 
+        stage('Clean Workspace (Before)') {
+            steps {
+                cleanWs()
+            }
+        }
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -42,7 +48,6 @@ pipeline {
 
                 echo "=== VERIFY NON-GET (ETC) ==="
                 export REQUIRE_GET=false
-
                 shopt -s nullglob
                 FILES=(performance/result/*_nonget_*.jtl)
 
@@ -50,39 +55,26 @@ pipeline {
                   echo "[SKIP] No NON-GET test results found"
                 else
                   for f in "${FILES[@]}"; do
-                    echo "------------------------------------"
-                    echo "▶ VERIFY NON-GET FILE: $(basename "$f")"
-                    echo "------------------------------------"
                     python3 performance/scripts/analyze_result.py "$f" || true
                   done
                 fi
 
                 echo "=== VERIFY LOAD (GET) ==="
                 export REQUIRE_GET=true
-
-                for f in performance/result/*_load_jenkins.jtl performance/result/*_load_jenkins_recovery.jtl; do
+                for f in performance/result/*_load_jenkins*.jtl; do
                   [ -f "$f" ] || continue
-                  echo "------------------------------------"
-                  echo "▶ VERIFY LOAD FILE: $(basename "$f")"
-                  echo "------------------------------------"
                   python3 performance/scripts/analyze_result.py "$f" || true
                 done
 
                 echo "=== VERIFY SPIKE (GET) ==="
                 for f in performance/result/*_spike_jenkins.jtl; do
                   [ -f "$f" ] || continue
-                  echo "------------------------------------"
-                  echo "▶ VERIFY SPIKE FILE: $(basename "$f")"
-                  echo "------------------------------------"
                   python3 performance/scripts/analyze_spike_result.py "$f" || true
                 done
 
                 echo "=== VERIFY SOAK ==="
                 for f in performance/result/*_soak_jenkins.jtl; do
                   [ -f "$f" ] || continue
-                  echo "------------------------------------"
-                  echo "▶ VERIFY SOAK FILE: $(basename "$f")"
-                  echo "------------------------------------"
                   python3 performance/scripts/analyze_soak_result.py "$f" || true
                 done
                 '''
@@ -104,14 +96,6 @@ pipeline {
 
             archiveArtifacts artifacts: 'project_root/performance/result/*.jtl', fingerprint: true
             archiveArtifacts artifacts: 'project_root/performance/report/**', fingerprint: true
-        }
-
-        failure {
-            echo "❌ Performance test failed"
-        }
-
-        success {
-            echo "✅ Performance test succeeded"
         }
     }
 }
