@@ -24,3 +24,7 @@ class BasePage:
     def get_text(self, locator):
         element = self.wait_visibility_element(locator)
         return element.text.strip()
+
+    def wait_invisibility_element(self, locator, timeout=3):
+        wait = WebDriverWait(self.driver, timeout)
+        return wait.until(EC.invisibility_of_element_located(locator))
