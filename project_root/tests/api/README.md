@@ -25,10 +25,8 @@
 | PATCH | /network/network-interface/{ID}/edit | name (UUID) | id (UUID) | 200 |
 | DELETE | /block-storage/block-storage |  | id(UUID),status | 200 |
 - **전체 API 명세서 미리보기**
-    - 확인하기
-        
-        ![image.png](attachment:8588c316-d1d3-4f0a-907e-d115144d8581:image.png)
-        
+
+![스크린샷_2026-01-05_164343](/uploads/b8f815131837f88d7604bede79c829ff/스크린샷_2026-01-05_164343.png)
 
 ## ▪️ 테스트 케이스 설계
 
@@ -44,7 +42,7 @@
 
 스크린샷으로 확인하거나, 🔗[전체 API TC  보기](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?pli=1&gid=1900619120#gid=1900619120)에서 자세히 확인할 수 있습니다.
 
-![image.png](attachment:979bb3df-90ad-4208-8b8e-887b44147723:image.png)
+![스크린샷_2026-01-05_165954](/uploads/2e6efb316a20b4a15193af56251050d5/스크린샷_2026-01-05_165954.png)
 
 ## ▪️ API 테스트 관련 디렉토리 구조
 
