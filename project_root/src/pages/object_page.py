@@ -1,5 +1,6 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 from src.pages.base_page import BasePage
 from src.utils import locator
 
@@ -46,3 +47,13 @@ class ObjectPage(BasePage):
     def wait_item_removed_from_list(self, item_name: str, timeout=3):
         xpath = (By.XPATH, f"//tbody/tr/td[normalize-space()='{item_name}']")
         self.wait_invisibility_element(xpath, timeout)
+
+    def wait_for_page_load(self, timeout=10):
+        WebDriverWait(self.driver, timeout).until(
+            lambda d: d.execute_script("return document.readyState") == "complete"
+        )
+
+    def wait_for_title_change(self, expected_title: str, timeout=10):
+        WebDriverWait(self.driver, timeout).until(
+            lambda d: self.get_detail_page_title() == expected_title
+        )
