@@ -140,6 +140,7 @@ def test_vm_edit(logged_in_setup):
     edited_element = page.wait_visibility_element((By.XPATH, f"//*[text()='{target_vm_edit_name}']"))
     assert edited_element.is_displayed(), "수정된 이름이 화면에 표시되지 않습니다."
 
+
 def test_vm_delete(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
