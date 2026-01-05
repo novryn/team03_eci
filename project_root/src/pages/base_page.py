@@ -1,6 +1,7 @@
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+
 class BasePage:
     def __init__(self, driver, timeout=20):
         self.driver = driver
@@ -19,3 +20,7 @@ class BasePage:
         element = self.wait_for_visibility(locator)
         element.clear()
         element.send_keys(text)
+
+    def get_text(self, locator):
+        element = self.wait_visibility_element(locator)
+        return element.text.strip()
