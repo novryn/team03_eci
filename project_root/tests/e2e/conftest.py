@@ -15,6 +15,8 @@ load_dotenv()
 @pytest.fixture(scope="session")
 def driver():
     options = webdriver.ChromeOptions()
+    options.add_argument('--log-level=3')
+    options.add_experimental_option('excludeSwitches', ['enable-logging'])
     driver = webdriver.Chrome(options=options)
     yield driver
     driver.quit()
