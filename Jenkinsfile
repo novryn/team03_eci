@@ -15,6 +15,22 @@ pipeline {
             }
         }
 
+        stage('Prepare Python Test Environment') {
+            steps {
+                sh '''
+                cd project_root
+
+                if [ ! -d ".venv" ]; then
+                  python3 -m venv .venv
+                fi
+
+                . .venv/bin/activate
+                python -m pip install --upgrade pip
+                python -m pip install -r requirements.txt
+                '''
+            }
+        }
+
         stage('Run API Functional Tests (Parallel)') {
             parallel {
 
@@ -22,7 +38,7 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
-                        python3 -m pytest tests/api/blockstorage -v \
+                        .venv/bin/python -m pytest tests/api/blockstorage -v \
                           --alluredir=allure-results
                         '''
                     }
@@ -32,7 +48,7 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
-                        python3 -m pytest tests/api/compute -v \
+                        .venv/bin/python -m pytest tests/api/compute -v \
                           --alluredir=allure-results
                         '''
                     }
@@ -42,7 +58,7 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
-                        python3 -m pytest tests/api/network -v \
+                        .venv/bin/python -m pytest tests/api/network -v \
                           --alluredir=allure-results
                         '''
                     }
@@ -52,7 +68,7 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
-                        python3 -m pytest tests/api/object -v \
+                        .venv/bin/python -m pytest tests/api/object -v \
                           --alluredir=allure-results
                         '''
                     }
@@ -62,7 +78,7 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
-                        python3 -m pytest tests/api/test_home.py -v \
+                        .venv/bin/python -m pytest tests/api/test_home.py -v \
                           --alluredir=allure-results
                         '''
                     }
@@ -72,7 +88,7 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
-                        python3 -m pytest tests/api/test_infra.py -v \
+                        .venv/bin/python -m pytest tests/api/test_infra.py -v \
                           --alluredir=allure-results
                         '''
                     }
@@ -82,7 +98,7 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
-                        python3 -m pytest tests/api/test_parallelfilesystem.py -v \
+                        .venv/bin/python -m pytest tests/api/test_parallelfilesystem.py -v \
                           --alluredir=allure-results
                         '''
                     }
@@ -163,7 +179,6 @@ pipeline {
             steps {
                 sh '''
                 cd project_root
-
                 echo "=== VERIFY NON-GET (ETC) ==="
                 export REQUIRE_GET=false
                 shopt -s nullglob
