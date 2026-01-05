@@ -13,7 +13,7 @@ DETAIL_NAME = (By.XPATH,"//p[normalize-space()='이름']/following-sibling::div/
 #서브넷
 SUBNET_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='서브넷']]")
 SUBNET_CREATE_BTN = (By.XPATH, "//button[contains(., '서브넷 생성')]")
-VNET_DROPDOWN = (By.ID, "mui-component-select-attachedNetworkId")
+VNET_DROPDOWN = (By.XPATH, "//div[contains(., '연결된 네트워크 ID')]//button[@aria-label='Open']")
 
 
 #네트워크 인터페이스
@@ -70,9 +70,11 @@ VM_NAME = (By.XPATH, "//td[text()='vm-team03-e2etest']")
 VM_SAVE_BTN = (By.XPATH, "//button[@type='submit' and text()='저장']")
 VM_EDIT_NAME = (By.XPATH, "//td[text()='vm-team03-e2etest-edit']")
 VM_DELETE_BTN = (By.XPATH, "//button[contains(., '삭제')]")
-CHECK_BOXES = (By.CSS_SELECTOR, "input.PrivateSwitchBase-input[type='checkbox']")
-VM_FINAL_DELETE_BTN = (By.XPATH, "//button[text()='삭제']")
-
+CHECK_BOXES = (By.CSS_SELECTOR, "table input[type='checkbox']")
+CHECK_BOXES_ALL = (By.CSS_SELECTOR, "div[role='dialog'] input[type='checkbox']")
+VM_FINAL_DELETE_BTN = (By.XPATH, "//button[contains(@class, 'MuiButton-containedError') and text()='삭제']")
+VM_DELETE_DONE_MSG = (By.XPATH, "//span[contains(text(), '삭제 완료')]")
+DELETE_DIALOG = (By.CSS_SELECTOR, "div[role='presentation'].MuiDialog-root")
 
 #스냅샷
 SNAP_BTN = (By.XPATH, "//span[normalize-space()='스냅샷']/ancestor::li")
