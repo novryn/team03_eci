@@ -55,7 +55,7 @@
     ├─ src/
     │  └─ utils/
     │     ├─ api_client.py       # API 요청 처리 모듈
-    │     ├─ [endpoints.py](http://endpoints.py/)        # API 엔드포인트 정의
+    │     ├─ endpoints.py        # API 엔드포인트 정의
     │     └─ token_manager.py    # 인증 토큰 관리
     ├─ tests/
     │  └─ api/                       # 자동화 테스트
