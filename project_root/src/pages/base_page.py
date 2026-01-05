@@ -31,4 +31,3 @@ class BasePage:
         except Exception:
             actions = ActionChains(self.driver)
             actions.move_to_element(element).click().send_keys(text).perform()
-        

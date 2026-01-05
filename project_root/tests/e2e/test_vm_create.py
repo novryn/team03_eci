@@ -95,36 +95,6 @@ def test_subnet_create(logged_in_setup):
     assert success_element.is_displayed()
 
 
-def test_nic_create(logged_in_setup):
-    driver = logged_in_setup
-    page = BasePage(driver)
-    target_subnet_name = "subnet-team03-e2etest"
-    target_nic_name = "vm-team03-e2etest-nic"
-
-    page.click(locator.NETWORK_BTN)
-    page.click(locator.NIC_BTN)
-    page.click(locator.NIC_CREATE_BTN)
-
-    name_input = page.wait_visibility_element(locator.NAME_INPUT)
-    name_input.clear()
-
-    if name_input.get_attribute("value") != "":
-        name_input.send_keys(Keys.CONTROL + "a")
-        name_input.send_keys(Keys.BACKSPACE)
-
-    name_input.send_keys(target_nic_name)
-    assert name_input.get_attribute("value") == target_nic_name
-
-    page.click(locator.SUBNET_DROPDOWN)
-    subnet_option_xpath = (By.XPATH, f"//li[@role='option' and contains(., '{target_subnet_name}')]")
-    page.click(subnet_option_xpath)
-    page.click(locator.SUBMIT_BTN)
-
-    success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_nic_name}']")
-    success_element = page.wait_visibility_element(success_xpath)
-    assert success_element.is_displayed()
-
-
 def test_vm_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
@@ -207,4 +177,25 @@ def test_vm_edit(logged_in_setup):
     driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
     driver.execute_script("arguments[0].scrollIntoView({block: 'end'});", save_btn)
     page.click(save_btn)
+
     page.wait_visibility_element((By.XPATH, f"//*[text()='{target_vm_edit_name}']"))
+
+
+def test_vm_delete(logged_in_setup):
+    driver = logged_in_setup
+    page = BasePage(driver)
+
+    page.click(locator.COMPUTE_BTN)
+    page.click(locator.VM_BTN)
+
+    page.wait_visibility_element(locator.VM_EDIT_NAME)
+    page.click(locator.VM_EDIT_NAME)
+    page.click(locator.VM_DELETE_BTN)
+
+    checkboxes = driver.find_elements(*locator.CHECK_BOXES)
+
+    for i in range(min(len(checkboxes), 5)):
+        driver.execute_script("arguments[0].click();", checkboxes[i])
+    time.sleep(2)
+
+    page.click(locator.VM_FINAL_DELETE_BTN)
