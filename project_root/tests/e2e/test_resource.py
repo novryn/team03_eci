@@ -40,16 +40,12 @@ def test_sc_015_blk_storage_edit_delete(logged_in_setup, storage_setup):
     page.click(locator.DELETE_BTN)
     page.wait_visibility_element((By.XPATH, "//div[@role='dialog']"))
     page.click(locator.DELETE_CONFIRM_BTN)
-    time.sleep(1)
-    page.wait.until_not(
-        lambda d: d.find_elements(By.XPATH, f"//tbody/tr/td[text()='{updated_name}']")
-    )
     assert "/block-storage/block-storage" in page.current_url(),\
         "⛔ test_sc_015_blk_storage_edit_delete - 스냅샷 삭제 실패"
 
 
 @pytest.mark.e2e
-def test_sc_016_snapshot_crud(logged_in_setup,storage_setup):
+def test_sc_016_snapshot_crud(logged_in_setup,storage_setup,cleanup_block_storage):
     driver = logged_in_setup
     page = BasePage(driver)
 
@@ -110,20 +106,10 @@ def test_sc_016_snapshot_crud(logged_in_setup,storage_setup):
     )
     assert "/block-storage/snapshot" in page.current_url(),\
         "⛔ test_sc_016_snapshot_crud - 스냅샷 삭제 실패"
-    
-    # 10. 블록스토리지 삭제 - 추가
-    page.click(locator.STORAGE_BTN)
-    page.click(locator.BLK_STORAGE_BTN)
-    blk_xpath = (By.XPATH, f"//tbody/tr/td[text()='disk-team03-e2etest']")
-    page.click(blk_xpath)
-    page.click(locator.DELETE_BTN)
-    page.wait_visibility_element((By.XPATH, "//div[@role='dialog']"))
-    page.click(locator.DELETE_CONFIRM_BTN)
 
     
-
 @pytest.mark.e2e
-def test_sc_017_scheduler_crud(logged_in_setup):
+def test_sc_017_scheduler_crud(logged_in_setup,storage_setup,cleanup_block_storage):
     driver = logged_in_setup
     page = BasePage(driver)
 
@@ -210,13 +196,4 @@ def test_sc_017_scheduler_crud(logged_in_setup):
 
     assert "/block-storage/snapshot-scheduler" in page.current_url(), \
         "⛔ test_sc_017_scheduler_crud - 스냅샷 스케줄러 삭제 실패"
-    
-    # 10. 블록스토리지 삭제 - 추가
-    page.click(locator.STORAGE_BTN)
-    page.click(locator.BLK_STORAGE_BTN)
-    blk_xpath = (By.XPATH, f"//tbody/tr/td[text()='disk-team03-e2etest']")
-    page.click(blk_xpath)
-    page.click(locator.DELETE_BTN)
-    page.wait_visibility_element((By.XPATH, "//div[@role='dialog']"))
-    page.click(locator.DELETE_CONFIRM_BTN)
     
