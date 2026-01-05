@@ -47,3 +47,13 @@ BLK_STORAGE_BTN = (By.CSS_SELECTOR, "div.MuiList-root div[role='button']:nth-of-
 BLK_CREATE_BTN = (By.XPATH, "//button[contains(., '블록 스토리지 생성')]")
 DISK_DROPDOWN = (By.XPATH, "//div[@role='combobox' and contains(., '빈 디스크')]")
 IMAGE_OPTION = (By.CSS_SELECTOR, "li[data-value='image']")
+
+#스냅샷
+SNAP_BTN = (By.XPATH, "//span[normalize-space()='스냅샷']/ancestor::li")
+SNAP_CREATE_BTN = ((By.XPATH, "//button[contains(., '스냅샷 생성')]"))
+SNAP_BLK =(By.CSS_SELECTOR, "input[placeholder='블록 스토리지를 선택하세요']")
+SNAP_BLK_OPTION = (By.XPATH,"//li[@role='option' and contains(., 'disk-team03-e2etest')]")
+EDIT_BTN = (By.XPATH, "//button[normalize-space()='수정']")
+SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
+DELETE_BTN = (By.XPATH, "//button[normalize-space()='삭제']")
+CONFIRM_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedError")
