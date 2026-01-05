@@ -76,13 +76,21 @@ VM_FINAL_DELETE_BTN = (By.XPATH, "//button[text()='삭제']")
 
 #스냅샷
 SNAP_BTN = (By.XPATH, "//span[normalize-space()='스냅샷']/ancestor::li")
-SNAP_CREATE_BTN = ((By.XPATH, "//button[contains(., '스냅샷 생성')]"))
+SNAP_CREATE_BTN = (By.XPATH, "//button[contains(., '스냅샷 생성')]")
 SNAP_BLK =(By.CSS_SELECTOR, "input[placeholder='블록 스토리지를 선택하세요']")
 SNAP_BLK_OPTION = (By.XPATH,"//li[@role='option' and contains(., 'disk-team03-e2etest')]")
 EDIT_BTN = (By.XPATH, "//button[normalize-space()='수정']")
 SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
-DELETE_BTN = (By.XPATH, "//button[normalize-space()='삭제']")
 CONFIRM_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedError")
+
+
+# 스냅샷 스케줄러
+SCHEDULER_BTN = (By.XPATH, "//span[normalize-space()='스냅샷 스케줄러']/ancestor::li")
+SCHEDULER_CREATE_BTN = (By.XPATH, "//button[contains(., '스케줄러 생성')]")
+CRON_INPUT = (By.NAME, "cronExpression")
+MAX_INPUT = (By.NAME, "maxSnapshots")
+EDIT_CRON = (By.XPATH,"//p[normalize-space()='Cron 표현식']/following-sibling::div//p")
+EDIT_MAX = (By.XPATH, "//p[normalize-space()='최대 스냅샷 수']/following-sibling::div//p")
 
 
 # 가상 클러스터
