@@ -75,7 +75,7 @@ PERMISSION_DELETE_ICON = (By.CSS_SELECTOR, "button[aria-label='권한 삭제']")
 USER_NO_PERMISSION_MSG = (By.XPATH, "//*[normalize-space()='권한이 없습니다.']")
 
 ## 상세 페이지 공통
-DETAIL_PAGE_TITLE = (By.XPATH, "//h5[normalize-space()='기본 정보']/preceding::h5[1]")
+DETAIL_PAGE_TITLE = (By.XPATH, "//h5[1]")
 
 ## 모달
 MODAL_DIALOG = (By.XPATH, "//div[@role='dialog']")
