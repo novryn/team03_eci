@@ -8,6 +8,7 @@
 | **총 테스트 소요 시간** | **약 3분** |
 | **Jenkins 성공률 평균** | **나중에추가%** |
 
+
 - **Allure 결과 리포트 미리보기**
 
 사진추가
@@ -24,17 +25,18 @@
 | POST | /compute/virtual-machine/new | name, zone_id, instance_type_id | id (UUID) | 200 |
 | PATCH | /network/network-interface/{ID}/edit | name (UUID) | id (UUID) | 200 |
 | DELETE | /block-storage/block-storage |  | id(UUID),status | 200 |
-- **전체 API 명세서 미리보기**
 
-![스크린샷_2026-01-05_164343](/uploads/b8f815131837f88d7604bede79c829ff/스크린샷_2026-01-05_164343.png)
+- **전체 API 명세서 미리보기**
+<img src="/uploads/b8f815131837f88d7604bede79c829ff/스크린샷_2026-01-05_164343.png" width="70%"/>
+
 
 ## ▪️ 테스트 케이스 설계
 
 ### 설계 기준
 
 테스트 케이스는 기능 단위로 엔드포인트를 나누어 설계하였으며, 정상 흐름과 예외 케이스 모두 포함하도록 작성했습니다. 가능한 한 많은 시나리오를 포함하여 API 커버리지를 최대화하려고 노력했습니다. 
-
 이를 통해 API의 안정성과 신뢰성을 높이는 데 중점을 두었습니다.
+
 
 ### 대표 테스트 케이스 미리보기
 
@@ -42,7 +44,8 @@
 
 스크린샷으로 확인하거나, 🔗[전체 API TC  보기](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?pli=1&gid=1900619120#gid=1900619120)에서 자세히 확인할 수 있습니다.
 
-![스크린샷_2026-01-05_165954](/uploads/2e6efb316a20b4a15193af56251050d5/스크린샷_2026-01-05_165954.png)
+<img src="/uploads/2e6efb316a20b4a15193af56251050d5/스크린샷_2026-01-05_165954.png" width="70%"/>
+
 
 ## ▪️ API 테스트 관련 디렉토리 구조
 
@@ -65,6 +68,7 @@
     │     └─ test_parallelfilesystem.py
     ├─ env/                       # 환경 변수 설정 파일
 ```
+
 ## ▪️ 테스트 실행 방법 (로컬)
 
  테스트를 로컬 환경에서 실행하려면 다음 단계를 따르세요.
@@ -91,6 +95,7 @@ pytest -n 6 tests/api
     추후 추추추가
     
 
+
 ## ▪️ API 테스트 핵심 성과 & 강점
 
 - PR 시점에서 자동화 테스트가 실행되어 **빠른 피드백** 제공
@@ -98,5 +103,6 @@ pytest -n 6 tests/api
 - 테스트 실패 시 어떤 요청에서 실패 했는지와 발생한 오류를 **쉽게 확인 가능**
 - 재사용 가능한 유틸리티 모듈(`api_client`, `endpoints`, `token_manager`) 활용으로 **유지보수성과 확장성 향상**
 - 총 120개 테스트 중 100% 성공, 병렬 6개 스레드 기준 **약 3분 내외**로 전체 테스트 완료
+
 
 ## ▪️ 트러블슈팅
