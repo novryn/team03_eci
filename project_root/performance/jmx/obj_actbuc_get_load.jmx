@@ -96,6 +96,14 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Store BUCKET_ID as Property" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">props.put("BUCKET_ID", vars.get("BUCKET_ID"))</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
         <!-- Wait for bucket activation -->
         <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Wait for Activation">
           <stringProp name="ConstantTimer.delay">5000</stringProp>
@@ -105,7 +113,7 @@
       
       <!-- Main Load Test Thread Group: GET 요청 -->
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Load Test - GET Buckets">
-        <intProp name="ThreadGroup.num_threads">200</intProp>
+        <intProp name="ThreadGroup.num_threads">800</intProp>
         <intProp name="ThreadGroup.ramp_time">30</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
@@ -194,7 +202,7 @@
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Teardown_Delete_Bucket" enabled="true">
           <stringProp name="HTTPSampler.domain">portal.gov.elice.cloud</stringProp>
           <stringProp name="HTTPSampler.protocol">https</stringProp>
-          <stringProp name="HTTPSampler.path">/api/user/resource/storage/object_storage/${BUCKET_ID}</stringProp>
+          <stringProp name="HTTPSampler.path">/api/user/resource/storage/object_storage/${__P(BUCKET_ID)}</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <stringProp name="HTTPSampler.method">DELETE</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
