@@ -15,21 +15,7 @@ pipeline {
             }
         }
 
-        stage('Prepare Python Test Environment') {
-            steps {
-                sh '''
-                cd project_root
 
-                if [ ! -d ".venv" ]; then
-                  python3 -m venv .venv
-                fi
-
-                . .venv/bin/activate
-                python -m pip install --upgrade pip
-                python -m pip install -r requirements.txt
-                '''
-            }
-        }
 
         stage('Run API Functional Tests (Parallel)') {
             parallel {
@@ -38,6 +24,9 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
+                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
+                        python3 -m ensurepip --upgrade || true
+                        python3 -m pip install --user allure-pytest || true
                         .venv/bin/python -m pytest tests/api/blockstorage -v \
                           --alluredir=allure-results
                         '''
@@ -48,6 +37,9 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
+                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
+                        python3 -m ensurepip --upgrade || true
+                        python3 -m pip install --user allure-pytest || true
                         .venv/bin/python -m pytest tests/api/compute -v \
                           --alluredir=allure-results
                         '''
@@ -58,6 +50,9 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
+                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
+                        python3 -m ensurepip --upgrade || true
+                        python3 -m pip install --user allure-pytest || true
                         .venv/bin/python -m pytest tests/api/network -v \
                           --alluredir=allure-results
                         '''
@@ -68,6 +63,9 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
+                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
+                        python3 -m ensurepip --upgrade || true
+                        python3 -m pip install --user allure-pytest || true
                         .venv/bin/python -m pytest tests/api/object -v \
                           --alluredir=allure-results
                         '''
@@ -78,6 +76,9 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
+                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
+                        python3 -m ensurepip --upgrade || true
+                        python3 -m pip install --user allure-pytest || true
                         .venv/bin/python -m pytest tests/api/test_home.py -v \
                           --alluredir=allure-results
                         '''
@@ -88,6 +89,9 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
+                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
+                        python3 -m ensurepip --upgrade || true
+                        python3 -m pip install --user allure-pytest || true
                         .venv/bin/python -m pytest tests/api/test_infra.py -v \
                           --alluredir=allure-results
                         '''
@@ -98,6 +102,9 @@ pipeline {
                     steps {
                         sh '''
                         cd project_root
+                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
+                        python3 -m ensurepip --upgrade || true
+                        python3 -m pip install --user allure-pytest || true
                         .venv/bin/python -m pytest tests/api/test_parallelfilesystem.py -v \
                           --alluredir=allure-results
                         '''
