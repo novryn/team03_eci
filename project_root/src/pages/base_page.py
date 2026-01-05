@@ -49,5 +49,3 @@ class BasePage:
     #가상클러스터
     def wait_invisible(self, locator):
         return self.wait.until(EC.invisibility_of_element_located(locator))
-    
-    
