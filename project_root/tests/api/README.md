@@ -13,6 +13,8 @@
 
 사진추가
 
+<br>
+
 ## ▪️ API 명세서
 
 아래 표는 ECI의 주요 엔드포인트의 핵심 요청/응답 필드를 요약한 내용입니다. 
@@ -29,6 +31,7 @@
 - **전체 API 명세서 미리보기**
 <img src="/uploads/b8f815131837f88d7604bede79c829ff/스크린샷_2026-01-05_164343.png" width="70%"/>
 
+<br><br>
 
 ## ▪️ 테스트 케이스 설계
 
@@ -46,6 +49,8 @@
 
 <img src="/uploads/2e6efb316a20b4a15193af56251050d5/스크린샷_2026-01-05_165954.png" width="70%"/>
 
+
+<br><br>
 
 ## ▪️ API 테스트 관련 디렉토리 구조
 
@@ -68,6 +73,7 @@
     │     └─ test_parallelfilesystem.py
     ├─ env/                       # 환경 변수 설정 파일
 ```
+<br>
 
 ## ▪️ 테스트 실행 방법 (로컬)
 
@@ -80,14 +86,14 @@
 2. 테스트 실행 (Master Branch)
 
 ```jsx
-# project_root 이동
-cd project_root
+    # project_root 이동
+    cd project_root
 
-# 1. 토큰 받아오기
-python -m scripts.get_token
+    # 1. 토큰 받아오기
+    python -m scripts.get_token
 
-# 2. 6개의 프로세스로 병렬 실행 (자신의 cpu 스펙의 맞게 갯수를 설정)
-pytest -n 6 tests/api 
+    # 2. 6개의 프로세스로 병렬 실행 (자신의 cpu 스펙의 맞게 갯수를 설정)
+    pytest -n 6 tests/api 
 ```
 
 3. 리포트 확인
@@ -95,6 +101,7 @@ pytest -n 6 tests/api
     추후 추추추가
     
 
+<br>
 
 ## ▪️ API 테스트 핵심 성과 & 강점
 
@@ -104,5 +111,6 @@ pytest -n 6 tests/api
 - 재사용 가능한 유틸리티 모듈(`api_client`, `endpoints`, `token_manager`) 활용으로 **유지보수성과 확장성 향상**
 - 총 120개 테스트 중 100% 성공, 병렬 6개 스레드 기준 **약 3분 내외**로 전체 테스트 완료
 
+<br>
 
 ## ▪️ 트러블슈팅
