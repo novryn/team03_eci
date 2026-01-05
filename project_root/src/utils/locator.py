@@ -28,6 +28,7 @@ BLK_CREATE_BTN = (By.XPATH, "//button[contains(., '블록 스토리지 생성')]
 DISK_DROPDOWN = (By.XPATH, "//div[@role='combobox' and contains(., '빈 디스크')]")
 IMAGE_OPTION = (By.CSS_SELECTOR, "li[data-value='image']")
 
+
 #스냅샷
 SNAP_BTN = (By.XPATH, "//span[normalize-space()='스냅샷']/ancestor::li")
 SNAP_CREATE_BTN = ((By.XPATH, "//button[contains(., '스냅샷 생성')]"))
