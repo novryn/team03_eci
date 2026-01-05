@@ -1,21 +1,7 @@
 import pytest
 import time
-import os
 from config import ZONE_ID
 from src.utils.endpoints import Endpoints
-from dotenv import load_dotenv
-from src.utils.api_client import APIClient
-from src.utils.exceptions import TokenNotProvidedError
-
-load_dotenv()
-
-@pytest.fixture(scope="session")
-def api_client():
-    token = os.getenv("ECI_ACCESS_TOKEN")
-    if not token:
-       raise TokenNotProvidedError("ECI_ACCESS_TOKEN 없음")
-
-    return APIClient(token)
 
 
 # 단순조회

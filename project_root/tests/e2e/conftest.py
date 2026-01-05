@@ -68,8 +68,8 @@ def vnet_setup(logged_in_setup):
 
 
 @pytest.fixture
-def subnet_setup(logged_in_setup):
-    driver = logged_in_setup
+def subnet_setup(vnet_setup):
+    driver = vnet_setup
     page = BasePage(driver)
     
     target_vnet_name = "vnet-team03-e2etest"
