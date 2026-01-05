@@ -68,8 +68,8 @@ def vnet_setup(logged_in_setup):
 
 
 @pytest.fixture
-def subnet_setup(logged_in_setup):
-    driver = logged_in_setup
+def subnet_setup(vnet_setup):
+    driver = vnet_setup
     page = BasePage(driver)
     
     target_vnet_name = "vnet-team03-e2etest"
@@ -96,32 +96,6 @@ def subnet_setup(logged_in_setup):
 
 
 @pytest.fixture
-def nic_setup(logged_in_setup):
-    driver = logged_in_setup
-    page = BasePage(driver)
-    target_subnet_name = "subnet-team03-e2etest"
-    target_nic_name = "nic-team03-e2etest"
-
-    page.click(locator.NETWORK_BTN)
-    page.click(locator.NIC_BTN)
-    page.click(locator.NIC_CREATE_BTN)
-
-    name_input = page.wait_visibility_element(locator.NAME_INPUT)
-    name_input.send_keys(Keys.CONTROL + "a")
-    name_input.send_keys(Keys.BACKSPACE)
-    name_input.send_keys(target_nic_name)
-
-
-    page.click(locator.SUBNET_DROPDOWN)
-    subnet_option_xpath = (By.XPATH, f"//li[@role='option' and contains(., '{target_subnet_name}')]")
-    page.click(subnet_option_xpath)
-    page.click(locator.SUBMIT_BTN)
-
-    success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_nic_name}']")
-    page.wait_visibility_element(success_xpath)
-
-
-@pytest.fixture
 def storage_setup(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
@@ -135,7 +109,6 @@ def storage_setup(logged_in_setup):
     name_input.send_keys(Keys.CONTROL + "a")
     name_input.send_keys(Keys.BACKSPACE)
     name_input.send_keys(target_storage_name)
-
 
     page.click(locator.DISK_DROPDOWN)
     page.click(locator.IMAGE_OPTION)

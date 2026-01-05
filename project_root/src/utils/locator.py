@@ -7,6 +7,7 @@ VNET_BTN = (By.XPATH, "//div[@role='button']//span[text()='가상 네트워크']
 VNET_CREATE_BTN = (By.XPATH, "//button[contains(., '가상 네트워크 생성')]")
 NAME_INPUT = (By.CSS_SELECTOR, 'input[name="name"]')
 SUBMIT_BTN = (By.XPATH, "//button[@type='submit' and text()='생성']")
+DETAIL_NAME = (By.XPATH, "//p[normalize-space()='이름']/following-sibling::div//p")
 
 
 # 서브넷
@@ -16,9 +17,32 @@ VNET_DROPDOWN = (By.ID, "mui-component-select-attachedNetworkId")
 
 
 # 네트워크 인터페이스
-NIC_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='네트워크 인터페이스']]")
+NIC_BTN = (By.XPATH, "//span[normalize-space()='네트워크 인터페이스']/ancestor::*[@role='button']")
 NIC_CREATE_BTN = (By.XPATH, "//button[contains(., '네트워크 인터페이스 생성')]")
 SUBNET_DROPDOWN = (By.ID, "mui-component-select-attachedSubnetId")
+NT_MENU = (By.XPATH, "//span[normalize-space()='네트워크']/ancestor::*[@role='button']")
+vnet_menu = (By.XPATH, "//span[normalize-space()='가상 네트워크']/ancestor::*[@role='button']")
+subnet_menu = (By.XPATH, "//span[normalize-space()='서브넷']/ancestor::*[@role='button']")
+
+
+# 공인 IP
+PIP_BTN = (By.XPATH, "//span[normalize-space()='공인 IP']/ancestor::*[@role='button']")
+PIP_DETAIL_IP = (By.XPATH, "//p[text()='IP 주소']/following-sibling::div//p")
+CREATE_PIP_BTN = (By.XPATH, "//button[normalize-space()='공인 IP 생성']")
+ZONE_HIDDEN_INPUT = (By.CSS_SELECTOR, "input[name='zoneId']")
+SUBMIT_PIP_BTN = (By.CSS_SELECTOR, "button[type='submit']")
+PIP_TABLE_ROWS = (By.CSS_SELECTOR, "tbody tr")
+EDIT_BTN = (By.XPATH, "//button[normalize-space()='수정']")
+EDIT_PIP_TITLE = (By.XPATH, "//h5[contains(normalize-space(), '공인 IP 편집')]")
+SAVE_SUBMIT_BTN = (By.XPATH, "//button[@type='submit' and normalize-space()='저장']")
+CANCEL_PIP_BTN = (By.XPATH, "//button[normalize-space()='취소']")
+DELETE_BTN = (By.XPATH, "//button[normalize-space()='삭제']")
+NIC_COMBOBOX = (By.CSS_SELECTOR, "div[role='combobox'] input")
+CONNECTED_NICVALUE = (
+    By.XPATH,
+    "//p[text()='연결된 네트워크 인터페이스']/following-sibling::div//p",
+)
+DELETE_CONFIRM_BTN = (By.XPATH, "//div[@role='dialog']//button[normalize-space()='삭제']")
 
 
 # 블록 스토리지
@@ -92,3 +116,55 @@ def get_dropdown_option(option_text: str):
         By.XPATH,
         (f"//ul[@role='listbox']//li[@role='option' and normalize-space()='{option_text}']"),
     )
+
+
+# 가상머신
+COMPUTE_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='컴퓨트']]")
+VM_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='가상머신']]")
+VM_CREATE_BTN = (By.XPATH, "//button[contains(., '가상머신 생성')]")
+INSTANCE_BTN = (By.CSS_SELECTOR, 'input[value="abb0fa6a-dcdf-459d-9313-0f51e35e7632"]')
+USERNAME_INPUT = (By.CSS_SELECTOR, 'input[name="username"]')
+PASSWORD_INPUT = (By.CSS_SELECTOR, 'input[name="password"]')
+CONFIRM_PASSWORD_INPUT = (By.CSS_SELECTOR, 'input[name="confirmPassword"]')
+NETWORKING_TAB = (By.CSS_SELECTOR, 'button[role="tab"]#simple-tab-1')
+SUBNET_INPUT = (By.CSS_SELECTOR, 'input[placeholder="서브넷을 선택하세요"]')
+STORAGE_TAB = (By.CSS_SELECTOR, 'button[role="tab"]#simple-tab-2')
+BLK_STORAGE_INPUT = (By.CSS_SELECTOR, 'input[placeholder="블록 스토리지를 선택해주세요"]')
+REVIEW_CREATE_TAB = (By.CSS_SELECTOR, 'button[role="tab"]#simple-tab-3')
+VM_FINAL_CREATE_BTN = (By.CSS_SELECTOR, "button.MuiLoadingButton-root.MuiButton-containedPrimary")
+VM_INFO_TITLE = (By.XPATH, "//h6[text()='가상머신 정보']")
+VM_EDIT_BTN = (By.XPATH, "//button[contains(., '수정')]")
+VM_NAME = (By.XPATH, "//td[text()='vm-team03-e2etest']")
+VM_SAVE_BTN = (By.XPATH, "//button[@type='submit' and text()='저장']")
+VM_EDIT_NAME = (By.XPATH, "//td[text()='vm-team03-e2etest-edit']")
+VM_DELETE_BTN = (By.XPATH, "//button[contains(., '삭제')]")
+CHECK_BOXES = (By.CSS_SELECTOR, "input.PrivateSwitchBase-input[type='checkbox']")
+VM_FINAL_DELETE_BTN = (By.XPATH, "//button[text()='삭제']")
+
+
+# 스냅샷
+SNAP_BTN = (By.XPATH, "//span[normalize-space()='스냅샷']/ancestor::li")
+SNAP_CREATE_BTN = (By.XPATH, "//button[contains(., '스냅샷 생성')]")
+SNAP_BLK = (By.CSS_SELECTOR, "input[placeholder='블록 스토리지를 선택하세요']")
+SNAP_BLK_OPTION = (By.XPATH, "//li[@role='option' and contains(., 'disk-team03-e2etest')]")
+EDIT_BTN = (By.XPATH, "//button[normalize-space()='수정']")
+SAVE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
+DELETE_BTN = (By.XPATH, "//button[normalize-space()='삭제']")
+CONFIRM_DELETE_BTN = (By.CSS_SELECTOR, "button.MuiButton-containedError")
+
+
+# 가상 클러스터
+COMPUTE_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='컴퓨트']]")
+VIRTUAL_CLUSTER_BTN = (By.XPATH, "//div[@role='button']//span[normalize-space()='가상 클러스터']")
+VC_CREATE_BTN = (By.XPATH, "//button[contains(., '가상 클러스터 생성')]")
+VC_NAME_INPUT = (By.CSS_SELECTOR, "input[name='name']")
+VC_AZ_DROPDOWN = (By.ID, "mui-component-select-zoneId")
+VC_AZ_OPTION_XPATH = "//li[@role='option' and normalize-space()='{}']"
+VC_INSTANCE_ROW_XPATH = "//tr[.//td[normalize-space()='{}']]"
+VC_SAVE_BTN = (By.XPATH, "//button[@type='submit' and normalize-space()='저장']")
+VC_ROW_NAME_XPATH = "//tbody//tr//td[normalize-space()='{}']"
+VC_EDIT_BTN = (By.XPATH, "//button[normalize-space()='수정']")
+VC_DELETE_BTN = (By.XPATH, "//button[normalize-space()='삭제']")
+VC_DELETE_MODAL = (By.XPATH, "//div[@role='dialog']")
+VC_DELETE_CHECKBOX_LABEL = (By.XPATH, "//div[@role='dialog']//label[contains(., '가상 클러스터')]")
+VC_MODAL_DELETE_BTN = (By.XPATH, "//div[@role='dialog']//button[normalize-space()='삭제']")
