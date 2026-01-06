@@ -114,7 +114,7 @@ def subnet_setup(vnet_setup):
 def storage_setup(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
-    target_storage_name = "disk-team03-e2etest"
+    target_storage_name = "disk-team03-e2etest-2"
 
     page.click(locator.STORAGE_BTN)
     page.click(locator.BLK_STORAGE_BTN)

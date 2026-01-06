@@ -55,7 +55,7 @@ def test_sc_020_bucket_crud(logged_in_setup):
     page.click(locator.DELETE_BTN)
     page.click(locator.MODAL_DELETE_BTN)
 
-    driver.refresh()
+    # driver.refresh()
     page.wait_for_page_load()
 
     try:
@@ -110,7 +110,7 @@ def test_sc_021_user_crud(logged_in_setup):
     page.click(locator.USER_DELETE_BTN)
     page.click(locator.MODAL_DELETE_BTN)
 
-    driver.refresh()
+    # driver.refresh()
     page.wait_for_page_load()
 
     try:
@@ -267,3 +267,4 @@ def test_sc_022_permission_crud(logged_in_setup):
 
     time.sleep(2)
     page.navigate_to_bucket_list()
+
