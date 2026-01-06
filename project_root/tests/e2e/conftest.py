@@ -15,7 +15,7 @@ load_dotenv()
 @pytest.fixture(scope="session")
 def driver():
     options = webdriver.ChromeOptions()
-    
+
     options.add_argument('--headless=new')
     options.add_argument('--no-sandbox')
     options.add_argument('--disable-dev-shm-usage')
@@ -50,6 +50,15 @@ def go_to_main_after_test(driver):
         driver.get("https://qatrack.elice.io/eci/home")
     except Exception:
         pass
+
+
+@pytest.fixture
+def hybrid_test_setup(api_client, logged_in_setup):
+    return {
+        'api': api_client,
+        'driver': logged_in_setup
+    }
+
 
 
 @pytest.fixture

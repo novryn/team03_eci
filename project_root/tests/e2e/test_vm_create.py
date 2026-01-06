@@ -5,7 +5,7 @@ from src.utils import locator
 from src.pages.base_page import BasePage
 
 
-def test_storage_create(logged_in_setup):
+def test_sc_003_storage_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
     target_storage_name = "disk-team03-e2etest"
@@ -26,7 +26,7 @@ def test_storage_create(logged_in_setup):
     assert success_element.is_displayed()
 
 
-def test_vnet_create(logged_in_setup):
+def test_sc_004_vnet_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
     target_vnet_name = "vnet-team03-e2etest"
@@ -44,7 +44,7 @@ def test_vnet_create(logged_in_setup):
     assert success_element.is_displayed(), "VNet 생성 후 목록에서 확인할 수 없습니다."
 
 
-def test_subnet_create(logged_in_setup):
+def test_sc_005_subnet_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
     target_vnet_name = "vnet-team03-e2etest"
@@ -78,7 +78,7 @@ def test_subnet_create(logged_in_setup):
     assert success_element.is_displayed(), "서브넷 항목이 목록 화면에 정상적으로 표시되지 않습니다."
 
 
-def test_vm_create(logged_in_setup):
+def test_sc_006_vm_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
     target_vm_name = "vm-team03-e2etest"
@@ -120,7 +120,7 @@ def test_vm_create(logged_in_setup):
     assert success_element.is_displayed(), "VM이 목록에 최종 반영되지 않았습니다."
 
 
-def test_vm_edit(logged_in_setup):
+def test_sc_007_vm_edit(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
     target_vm_edit_name = "vm-team03-e2etest-edit"
@@ -141,7 +141,7 @@ def test_vm_edit(logged_in_setup):
     assert edited_element.is_displayed(), "수정된 이름이 화면에 표시되지 않습니다."
 
 
-def test_vm_delete(logged_in_setup):
+def test_sc_008_vm_delete(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
 
