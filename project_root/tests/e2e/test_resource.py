@@ -44,7 +44,7 @@ def test_sc_017_blk_storage_edit_delete(logged_in_setup, storage_setup):
 
 
 @pytest.mark.e2e
-def test_sc_018_snapshot_crud(logged_in_setup, storage_setup, cleanup_block_storage):
+def test_sc_018_snapshot_crud(logged_in_setup, storage_setup):
     driver = logged_in_setup
     page = BasePage(driver)
 
@@ -60,7 +60,6 @@ def test_sc_018_snapshot_crud(logged_in_setup, storage_setup, cleanup_block_stor
 
     # 3. 스냅샷 정보 입력
     page.clear_and_type(locator.NAME_INPUT, snapshot_name)
-
     page.click(locator.SNAP_BLK)
     page.click(locator.SNAP_BLK_OPTION)
 
@@ -101,11 +100,20 @@ def test_sc_018_snapshot_crud(logged_in_setup, storage_setup, cleanup_block_stor
 
     assert "/block-storage/snapshot" in page.current_url(), \
         "⛔ test_sc_018_snapshot_crud - 스냅샷 삭제 실패"
+    
+    # 10. 블록스토리지 리소스 삭제
+    page.click(locator.STORAGE_BTN)
+    page.click(locator.BLK_STORAGE_BTN)
+    blk_xpath = (By.XPATH, "//tbody/tr/td[text()='disk-team03-e2etest']")
+    page.click(blk_xpath)
+    page.click(locator.DELETE_BTN)
+    page.wait_visibility_element((By.XPATH, "//div[@role='dialog']"))
+    page.click(locator.DELETE_CONFIRM_BTN)
 
 
 
 @pytest.mark.e2e
-def test_sc_019_scheduler_crud(logged_in_setup, storage_setup, cleanup_block_storage):
+def test_sc_019_scheduler_crud(logged_in_setup, storage_setup):
     driver = logged_in_setup
     page = BasePage(driver)
 
@@ -179,3 +187,12 @@ def test_sc_019_scheduler_crud(logged_in_setup, storage_setup, cleanup_block_sto
 
     assert "/block-storage/snapshot-scheduler" in page.current_url(), \
         "⛔ test_sc_019_scheduler_crud - 스냅샷 스케줄러 삭제 실패"
+    
+    # 10. 블록스토리지 리소스 삭제
+    page.click(locator.STORAGE_BTN)
+    page.click(locator.BLK_STORAGE_BTN)
+    blk_xpath = (By.XPATH, "//tbody/tr/td[text()='disk-team03-e2etest']")
+    page.click(blk_xpath)
+    page.click(locator.DELETE_BTN)
+    page.wait_visibility_element((By.XPATH, "//div[@role='dialog']"))
+    page.click(locator.DELETE_CONFIRM_BTN)
