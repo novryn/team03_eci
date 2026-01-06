@@ -5,7 +5,8 @@ from src.pages.base_page import BasePage
 from src.utils import locator
 import time
 
-def test_sc_015_blk_storage_edit_delete(logged_in_setup, storage_setup):
+@pytest.mark.e2e
+def test_sc_017_blk_storage_edit_delete(logged_in_setup, storage_setup):
     driver = logged_in_setup
     page = BasePage(driver)
 
@@ -45,7 +46,7 @@ def test_sc_015_blk_storage_edit_delete(logged_in_setup, storage_setup):
 
 
 @pytest.mark.e2e
-def test_sc_016_snapshot_crud(logged_in_setup,storage_setup,cleanup_block_storage):
+def test_sc_018_snapshot_crud(logged_in_setup,storage_setup,cleanup_block_storage):
     driver = logged_in_setup
     page = BasePage(driver)
 
@@ -109,7 +110,7 @@ def test_sc_016_snapshot_crud(logged_in_setup,storage_setup,cleanup_block_storag
 
     
 @pytest.mark.e2e
-def test_sc_017_scheduler_crud(logged_in_setup,storage_setup,cleanup_block_storage):
+def test_sc_019_scheduler_crud(logged_in_setup,storage_setup,cleanup_block_storage):
     driver = logged_in_setup
     page = BasePage(driver)
 
