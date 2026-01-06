@@ -26,12 +26,16 @@ class ObjectPage(BasePage):
         return self.get_text(locator.DETAIL_PAGE_TITLE)
 
     def navigate_to_bucket_list(self):
-        self.click(locator.OBJECT_STORAGE_MENU)
-        self.click(locator.BUCKET_MENU)
+        self.wait_for_page_load()
+        time.sleep(2)
+        self.click_with_js(locator.OBJECT_STORAGE_MENU)
+        self.click_with_js(locator.BUCKET_MENU)
 
     def navigate_to_user_list(self):
-        self.click(locator.OBJECT_STORAGE_MENU)
-        self.click(locator.USER_MENU)
+        self.wait_for_page_load()
+        time.sleep(2)
+        self.click_with_js(locator.OBJECT_STORAGE_MENU)
+        self.click_with_js(locator.USER_MENU)
 
     def click_item_in_list(self, item_name: str):
         xpath = (By.XPATH, f"//tbody/tr/td[normalize-space()='{item_name}']")
@@ -179,5 +183,5 @@ class ObjectPage(BasePage):
 
     def click_with_js(self, locator):
         """JavaScript로 클릭 (헤드리스 환경에서 가려진 요소 클릭)"""
-        element = self.wait_visibility_element(locator)
+        element = WebDriverWait(self.driver, 20).until(EC.presence_of_element_located(locator))
         self.driver.execute_script("arguments[0].click();", element)
