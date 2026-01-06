@@ -20,7 +20,7 @@ def test_sc_020_bucket_crud(logged_in_setup):
 
     name_input = page.wait_visibility_element(locator.BUCKET_NAME_INPUT)
     name_input.clear()
-    name_input.send_keys(bucket_name)
+    name_input.clear_and_type(bucket_name)
     assert name_input.get_attribute("value") == bucket_name, (
         "⛔test_sc_020_bucket_crud - 버킷 이름 입력 실패: "
         f"expected={bucket_name}, actual={name_input.get_attribute('value')}"
@@ -38,11 +38,11 @@ def test_sc_020_bucket_crud(logged_in_setup):
 
     name_input = page.wait_visibility_element(locator.BUCKET_NAME_INPUT)
     name_input.clear()
-    name_input.send_keys(bucket_name_renamed)
+    name_input.clear_and_type(bucket_name_renamed)
 
     size_input = page.wait_visibility_element(locator.BUCKET_SIZE_INPUT)
     size_input.clear()
-    size_input.send_keys("20")
+    size_input.clear_and_type("20")
 
     page.click(locator.SAVE_BTN)
     page.wait_for_title_change(bucket_name_renamed)
@@ -82,7 +82,7 @@ def test_sc_021_user_crud(logged_in_setup):
 
     name_input = page.wait_visibility_element(locator.USER_NAME_INPUT)
     name_input.clear()
-    name_input.send_keys(user_name)
+    name_input.clear_and_type(user_name)
     assert name_input.get_attribute("value") == user_name, (
         "⛔test_sc_021_user_crud - 사용자 이름 입력 실패: "
         f"expected={user_name}, actual={name_input.get_attribute('value')}"
@@ -106,7 +106,7 @@ def test_sc_021_user_crud(logged_in_setup):
 
     name_input = page.wait_visibility_element(locator.USER_NAME_INPUT)
     name_input.clear()
-    name_input.send_keys(user_name_renamed)
+    name_input.clear_and_type(user_name_renamed)
 
     page.click(locator.SAVE_BTN)
     page.wait_for_title_change(user_name_renamed)
@@ -142,7 +142,7 @@ def test_sc_022_permission_crud(logged_in_setup):
 
     name_input = page.wait_visibility_element(locator.BUCKET_NAME_INPUT)
     name_input.clear()
-    name_input.send_keys(bucket_name)
+    name_input.clear_and_type(bucket_name)
 
     page.click(locator.BUCKET_SUBMIT_BTN)
     page.wait_for_title_change(bucket_name)
@@ -165,7 +165,7 @@ def test_sc_022_permission_crud(logged_in_setup):
 
     name_input = page.wait_visibility_element(locator.USER_NAME_INPUT)
     name_input.clear()
-    name_input.send_keys(user_name)
+    name_input.clear_and_type(user_name)
 
     page.click(locator.USER_SUBMIT_BTN)
 
