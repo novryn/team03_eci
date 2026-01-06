@@ -1,11 +1,11 @@
 import pytest
 import time
 from src.utils.endpoints import Endpoints
-from datetime import datetime, UTC, timedelta
+from datetime import datetime, timezone, timedelta
 
 def get_common_metric_params(minutes_ago=60):
 
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     past = now - timedelta(minutes=minutes_ago)
     
     return {

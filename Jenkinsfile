@@ -15,7 +15,20 @@ pipeline {
             }
         }
 
-
+        stage('Prepare Python Environment') {
+            steps {
+                sh '''
+                bash -lc "
+                cd project_root
+                python3 -m venv .venv
+                source .venv/bin/activate
+                pip install --upgrade pip
+                pip install -r requirements.txt
+                pip install allure-pytest
+                "
+                '''
+            }
+        }
 
         stage('Run API Functional Tests (Parallel)') {
             parallel {
@@ -23,12 +36,12 @@ pipeline {
                 stage('API - BlockStorage') {
                     steps {
                         sh '''
+                        bash -lc "
                         cd project_root
-                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
-                        python3 -m ensurepip --upgrade || true
-                        python3 -m pip install --user allure-pytest || true
-                        .venv/bin/python -m pytest tests/api/blockstorage -v \
-                          --alluredir=allure-results
+                        source .venv/bin/activate
+                        pytest tests/api/blockstorage -v \
+                          --alluredir=allure-results/api_blockstorage
+                        "
                         '''
                     }
                 }
@@ -36,12 +49,12 @@ pipeline {
                 stage('API - Compute') {
                     steps {
                         sh '''
+                        bash -lc "
                         cd project_root
-                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
-                        python3 -m ensurepip --upgrade || true
-                        python3 -m pip install --user allure-pytest || true
-                        .venv/bin/python -m pytest tests/api/compute -v \
-                          --alluredir=allure-results
+                        source .venv/bin/activate
+                        pytest tests/api/compute -v \
+                          --alluredir=allure-results/api_compute
+                        "
                         '''
                     }
                 }
@@ -49,12 +62,12 @@ pipeline {
                 stage('API - Network') {
                     steps {
                         sh '''
+                        bash -lc "
                         cd project_root
-                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
-                        python3 -m ensurepip --upgrade || true
-                        python3 -m pip install --user allure-pytest || true
-                        .venv/bin/python -m pytest tests/api/network -v \
-                          --alluredir=allure-results
+                        source .venv/bin/activate
+                        pytest tests/api/network -v \
+                          --alluredir=allure-results/api_network
+                        "
                         '''
                     }
                 }
@@ -62,12 +75,12 @@ pipeline {
                 stage('API - Object') {
                     steps {
                         sh '''
+                        bash -lc "
                         cd project_root
-                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
-                        python3 -m ensurepip --upgrade || true
-                        python3 -m pip install --user allure-pytest || true
-                        .venv/bin/python -m pytest tests/api/object -v \
-                          --alluredir=allure-results
+                        source .venv/bin/activate
+                        pytest tests/api/object -v \
+                          --alluredir=allure-results/api_object
+                        "
                         '''
                     }
                 }
@@ -75,12 +88,12 @@ pipeline {
                 stage('API - Home') {
                     steps {
                         sh '''
+                        bash -lc "
                         cd project_root
-                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
-                        python3 -m ensurepip --upgrade || true
-                        python3 -m pip install --user allure-pytest || true
-                        .venv/bin/python -m pytest tests/api/test_home.py -v \
-                          --alluredir=allure-results
+                        source .venv/bin/activate
+                        pytest tests/api/test_home.py -v \
+                          --alluredir=allure-results/api_home
+                        "
                         '''
                     }
                 }
@@ -88,12 +101,12 @@ pipeline {
                 stage('API - Infra') {
                     steps {
                         sh '''
+                        bash -lc "
                         cd project_root
-                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
-                        python3 -m ensurepip --upgrade || true
-                        python3 -m pip install --user allure-pytest || true
-                        .venv/bin/python -m pytest tests/api/test_infra.py -v \
-                          --alluredir=allure-results
+                        source .venv/bin/activate
+                        pytest tests/api/test_infra.py -v \
+                          --alluredir=allure-results/api_infra
+                        "
                         '''
                     }
                 }
@@ -101,149 +114,84 @@ pipeline {
                 stage('API - ParallelFileSystem') {
                     steps {
                         sh '''
+                        bash -lc "
                         cd project_root
-                        #웹콘솔에 접속 불가해서 임시로 설치 스크립트 추가
-                        python3 -m ensurepip --upgrade || true
-                        python3 -m pip install --user allure-pytest || true
-                        .venv/bin/python -m pytest tests/api/test_parallelfilesystem.py -v \
-                          --alluredir=allure-results
+                        source .venv/bin/activate
+                        pytest tests/api/test_parallelfilesystem.py -v \
+                          --alluredir=allure-results/api_pfs
+                        "
                         '''
                     }
                 }
             }
         }
 
-        stage('Run Performance Tests (Parallel)') {
-            parallel {
+            //사이트 문제로 당분간 성능테스트 금지
+        // stage('Run Performance Tests (Parallel)') {
+        //     parallel {
 
-                stage('LOAD (INITIAL)') {
-                    steps {
-                        withCredentials([
-                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
-                            string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
-                        ]) {
-                            sh '''
-                            cd project_root
-                            chmod +x performance/scripts/run_jmeter.sh
-                            echo "=== RUN LOAD (INITIAL) ==="
-                            bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _jenkins
-                            '''
-                        }
-                    }
-                }
+        //         stage('LOAD (INITIAL)') {
+        //             steps {
+        //                 withCredentials([
+        //                     string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
+        //                     string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
+        //                 ]) {
+        //                     sh '''
+        //                     cd project_root
+        //                     chmod +x performance/scripts/run_jmeter.sh
+        //                     bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _jenkins
+        //                     '''
+        //                 }
+        //             }
+        //         }
 
-                stage('SPIKE') {
-                    steps {
-                        withCredentials([
-                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
-                            string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
-                        ]) {
-                            sh '''
-                            cd project_root
-                            chmod +x performance/scripts/run_jmeter.sh
-                            echo "=== RUN SPIKE ==="
-                            bash performance/scripts/run_jmeter.sh --glob "*_spike.jmx" _jenkins
-                            '''
-                        }
-                    }
-                }
+        //         stage('SPIKE') {
+        //             steps {
+        //                 withCredentials([
+        //                     string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
+        //                     string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
+        //                 ]) {
+        //                     sh '''
+        //                     cd project_root
+        //                     bash performance/scripts/run_jmeter.sh --glob "*_spike.jmx" _jenkins
+        //                     '''
+        //                 }
+        //             }
+        //         }
 
-                stage('SOAK') {
-                    steps {
-                        withCredentials([
-                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
-                            string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
-                        ]) {
-                            sh '''
-                            cd project_root
-                            chmod +x performance/scripts/run_jmeter.sh
-                            echo "=== RUN SOAK ==="
-                            bash performance/scripts/run_jmeter.sh --glob "*_soak.jmx" _jenkins
-                            '''
-                        }
-                    }
-                }
-            }
-        }
+        //         stage('SOAK') {
+        //             steps {
+        //                 withCredentials([
+        //                     string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
+        //                     string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
+        //                 ]) {
+        //                     sh '''
+        //                     cd project_root
+        //                     bash performance/scripts/run_jmeter.sh --glob "*_soak.jmx" _jenkins
+        //                     '''
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
 
-        stage('LOAD (RECOVERY)') {
-            steps {
-                withCredentials([
-                    string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
-                    string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
-                ]) {
-                    sh '''
-                    cd project_root
-                    chmod +x performance/scripts/run_jmeter.sh
-                    echo "=== RUN LOAD (RECOVERY) ==="
-                    bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _jenkins_recovery
-                    '''
-                }
-            }
-        }
-
-        stage('Verify Performance Results') {
+        stage('Run E2E Tests') {
             steps {
                 sh '''
+                bash -lc "
                 cd project_root
-                echo "=== VERIFY NON-GET (ETC) ==="
-                export REQUIRE_GET=false
-                shopt -s nullglob
-                FILES=(performance/result/*_nonget_*.jtl)
-
-                if [ ${#FILES[@]} -eq 0 ]; then
-                  echo "[SKIP] No NON-GET test results found"
-                else
-                  for f in "${FILES[@]}"; do
-                    python3 performance/scripts/analyze_result.py "$f" || true
-                  done
-                fi
-
-                echo "=== VERIFY LOAD (GET) ==="
-                export REQUIRE_GET=true
-                for f in performance/result/*_load_jenkins*.jtl; do
-                  [ -f "$f" ] || continue
-                  python3 performance/scripts/analyze_result.py "$f" || true
-                done
-
-                echo "=== VERIFY SPIKE (GET) ==="
-                for f in performance/result/*_spike_jenkins.jtl; do
-                  [ -f "$f" ] || continue
-                  python3 performance/scripts/analyze_spike_result.py "$f" || true
-                done
-
-                echo "=== VERIFY SOAK ==="
-                for f in performance/result/*_soak_jenkins.jtl; do
-                  [ -f "$f" ] || continue
-                  python3 performance/scripts/analyze_soak_result.py "$f" || true
-                done
+                source .venv/bin/activate
+                pytest tests/e2e -v \
+                  --alluredir=allure-results/e2e
+                "
                 '''
-            }
-        }
-
-           stage('Run E2E Tests') {
-        steps {
-            sh '''
-            cd project_root
-            echo "=== RUN E2E TESTS (SEQUENTIAL) ==="
-
-            # 웹콘솔 제약 때문에 임시 설치 로직 유지
-            python3 -m ensurepip --upgrade || true
-            python3 -m pip install --user allure-pytest || true
-
-            .venv/bin/python -m pytest tests/e2e -v \
-            --alluredir=allure-results
-            '''
             }
         }
     }
 
- 
     post {
         always {
             allure(
-                includeProperties: false,
-                jdk: '',
                 results: [[path: 'project_root/allure-results']]
             )
 
@@ -251,9 +199,12 @@ pipeline {
                 string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
             ]) {
                 sh '''
+                bash -lc "
                 cd project_root
-                echo "=== RUN CLEANUP (BUILD_ID=$BUILD_ID) ==="
-                python3 cleanup_entry.py || true
+                export PYTHONPATH=$(pwd)
+                source .venv/bin/activate
+                python performance/cleanup/cleanup_entry.py || true
+                "
                 '''
             }
 
