@@ -15,7 +15,6 @@ def test_sg_013_pip_view_edit_delete(hybrid_test_setup):
     api = hybrid_test_setup['api']
     driver = hybrid_test_setup['driver']
     
-
     payload = {
         "zone_id": ZONE_ID,
         "ddos": True,
