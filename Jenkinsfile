@@ -126,53 +126,54 @@ pipeline {
             }
         }
 
-        stage('Run Performance Tests (Parallel)') {
-            parallel {
+            //사이트 문제로 당분간 성능테스트 금지
+        // stage('Run Performance Tests (Parallel)') {
+        //     parallel {
 
-                stage('LOAD (INITIAL)') {
-                    steps {
-                        withCredentials([
-                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
-                            string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
-                        ]) {
-                            sh '''
-                            cd project_root
-                            chmod +x performance/scripts/run_jmeter.sh
-                            bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _jenkins
-                            '''
-                        }
-                    }
-                }
+        //         stage('LOAD (INITIAL)') {
+        //             steps {
+        //                 withCredentials([
+        //                     string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
+        //                     string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
+        //                 ]) {
+        //                     sh '''
+        //                     cd project_root
+        //                     chmod +x performance/scripts/run_jmeter.sh
+        //                     bash performance/scripts/run_jmeter.sh --glob "*_load.jmx" _jenkins
+        //                     '''
+        //                 }
+        //             }
+        //         }
 
-                stage('SPIKE') {
-                    steps {
-                        withCredentials([
-                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
-                            string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
-                        ]) {
-                            sh '''
-                            cd project_root
-                            bash performance/scripts/run_jmeter.sh --glob "*_spike.jmx" _jenkins
-                            '''
-                        }
-                    }
-                }
+        //         stage('SPIKE') {
+        //             steps {
+        //                 withCredentials([
+        //                     string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
+        //                     string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
+        //                 ]) {
+        //                     sh '''
+        //                     cd project_root
+        //                     bash performance/scripts/run_jmeter.sh --glob "*_spike.jmx" _jenkins
+        //                     '''
+        //                 }
+        //             }
+        //         }
 
-                stage('SOAK') {
-                    steps {
-                        withCredentials([
-                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
-                            string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
-                        ]) {
-                            sh '''
-                            cd project_root
-                            bash performance/scripts/run_jmeter.sh --glob "*_soak.jmx" _jenkins
-                            '''
-                        }
-                    }
-                }
-            }
-        }
+        //         stage('SOAK') {
+        //             steps {
+        //                 withCredentials([
+        //                     string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN'),
+        //                     string(credentialsId: 'JMETER_BIN', variable: 'JMETER_BIN')
+        //                 ]) {
+        //                     sh '''
+        //                     cd project_root
+        //                     bash performance/scripts/run_jmeter.sh --glob "*_soak.jmx" _jenkins
+        //                     '''
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
 
         stage('Run E2E Tests') {
             steps {
