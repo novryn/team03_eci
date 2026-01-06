@@ -164,11 +164,11 @@ python -m pytest tests/e2e
 
 ### ▪️ API Domain
 
-**Account & Access APIs**: Authentication & Token
+**Account & Access API**: Authentication & Token
 
-**Platform APIs**: Home & Infra
+**Platform API**: Home & Infra
 
-**Resource APIs**: Compute (VM), Network, Block Storage, Object Storage, Parallel File System
+**Resource API**: Compute (VM), Network, Block Storage, Object Storage, Parallel File System
 
 ### ▪️ Performance
 
