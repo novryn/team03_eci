@@ -2,7 +2,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.keys import Keys
-
+from selenium.webdriver.common.by import By
 
 
 class BasePage:
@@ -45,7 +45,6 @@ class BasePage:
             actions = ActionChains(self.driver)
             actions.move_to_element(element).click().send_keys(text).perform()
 
-
     def js_click(self, locator):
         element = self.driver.find_element(*locator)
         self.driver.execute_script("arguments[0].click();", element)
@@ -71,6 +70,18 @@ class BasePage:
     def wait_url_contains(self, text):
         self.wait.until(EC.url_contains(text))
 
-    # 가상클러스터
     def wait_invisible(self, locator):
         return self.wait.until(EC.invisibility_of_element_located(locator))
+
+    def get_all_ips(self, row_locator):
+        """현재 목록에 보이는 모든 IP 주소를 리스트로 반환합니다."""
+        elements = self.find_elements(row_locator)
+        return [el.find_element(By.XPATH, "./td[1]").text.strip() for el in elements]
+
+    def get_last_row_ip(self, last_ip_locator):
+        """가장 마지막 줄에 추가된 IP 텍스트를 가져옵니다."""
+        return self.get_text(last_ip_locator)
+
+    def get_row_count(self, row_locator):
+        """현재 테이블의 행 개수를 반환합니다."""
+        return len(self.find_elements(row_locator))
