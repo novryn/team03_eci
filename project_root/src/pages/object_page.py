@@ -148,6 +148,6 @@ class ObjectPage(BasePage):
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'start'});", header)
 
     def click_with_js(self, locator):
-        """JavaScript로 클릭"""
+        """헤드리스 환경에서 가려진 요소 클릭"""
         element = self.wait_visibility_element(locator)
         self.driver.execute_script("arguments[0].click();", element)
