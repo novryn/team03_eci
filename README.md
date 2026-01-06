@@ -162,7 +162,7 @@ python -m pytest tests/e2e
 
 ## 📊Test Coverage
 
-### ▪️ API Domain Coverage
+### ▪️ API Domain
 
 **Account & Access APIs**: Authentication & Token
 
@@ -170,7 +170,7 @@ python -m pytest tests/e2e
 
 **Resource APIs**: Compute (VM), Network, Block Storage, Object Storage, Parallel File System
 
-### ▪️ Performance Coverage
+### ▪️ Performance
 
 API 특성에 따라 성능 테스트 유형을 구분하여 설계하였습니다.
 
@@ -183,7 +183,7 @@ API 특성에 따라 성능 테스트 유형을 구분하여 설계하였습니�
 | Soak Test | POST | 상태 변경 API의 장시간 안정성 검증 |
 | (Excluded) Load / Spike | POST | 비현실적 트래픽 및 과도한 리소스 소모 방지 |
 
-### ▪️ E2E Coverage
+### ▪️ E2E
 
 실제 사용자 흐름과 리소스 생명주기를 검증하는 특성상, 테스트 안정성과 결과 신뢰도를 우선하여 **E2E 테스트는 순차 실행으로 설계**하였습니다.
 
@@ -204,16 +204,16 @@ API 특성에 따라 성능 테스트 유형을 구분하여 설계하였습니�
 | E2E Tests | 주요 사용자 흐름이 오류 없이 수행되고 기대 결과가 정상 반영 |
 | Performance Tests | 테스트로 도출한 서비스 안정 구간에서 Error Rate, Response Time, TPS 기준 적용 (Soak Test는 표준편차 포함) |
 
-<br><br>
+<br>
 
 ## 🛠 Tech Stack
 
-[pytest](https://img.shields.io/badge/pytest-8.3.4-0A9EDC?logo=pytest&logoColor=white)
-[Python](https://img.shields.io/badge/Python-3.11.6-3776AB?logo=python&logoColor=white)
-[Selenium](https://img.shields.io/badge/Selenium-4.26.1-43B02A?logo=selenium&logoColor=white)
-[Apache JMeter](https://img.shields.io/badge/Apache_JMeter-Performance_Testing-D22128?logo=apachejmeter&logoColor=white)
-[Jenkins](https://img.shields.io/badge/Jenkins-CI/CD-D24939?logo=jenkins&logoColor=white)
-[Google Sheets](https://img.shields.io/badge/Test_Cases-Google_Sheets-34A853?logo=googlesheets&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11.6-3776AB?logo=python&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-8.3.4-0A9EDC?logo=pytest&logoColor=white)
+![Selenium](https://img.shields.io/badge/Selenium-4.26.1-43B02A?logo=selenium&logoColor=white)
+![Apache JMeter](https://img.shields.io/badge/Apache_JMeter-Performance_Testing-D22128?logo=apachejmeter&logoColor=white)
+![Jenkins](https://img.shields.io/badge/Jenkins-CI/CD-D24939?logo=jenkins&logoColor=white)
+![Google Sheets](https://img.shields.io/badge/Test_Cases-Google_Sheets-34A853?logo=googlesheets&logoColor=white)
 
 <br>
 
@@ -230,4 +230,4 @@ API 특성에 따라 성능 테스트 유형을 구분하여 설계하였습니�
 
 - 테스트 코드는 크로스 플랫폼 실행을 고려하여 작성되었습니다.
 - 하지만 팀 내 macOS 환경이 부재하여 macOS에서의 실제 실행 검증은 수행하지 못했습니다.
-- 해당 환경에 대한 실행 가능성은 추가 검증이 필요합니
+- 해당 환경에 대한 실행 가능성은 추가 검증이 필요합니다.
