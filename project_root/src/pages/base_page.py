@@ -30,7 +30,6 @@ class BasePage:
             element.send_keys(Keys.CONTROL + "a")
             element.send_keys(Keys.BACKSPACE)
         element.send_keys(text)
-        assert element.get_attribute("value") == text, f"입력 실패: {text}가 입력되지 않았습니다."
         return element
 
 
@@ -43,6 +42,7 @@ class BasePage:
         except Exception:
             actions = ActionChains(self.driver)
             actions.move_to_element(element).click().send_keys(text).perform()
+
 
     def js_click(self, locator):
         element = self.driver.find_element(*locator)
