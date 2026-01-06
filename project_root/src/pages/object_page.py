@@ -146,3 +146,8 @@ class ObjectPage(BasePage):
         permission_header = (By.XPATH, "//h6[contains(text(), '사용자 권한')]")
         header = self.wait_visibility_element(permission_header)
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'start'});", header)
+
+    def click_with_js(self, locator):
+        """JavaScript로 클릭"""
+        element = self.wait_visibility_element(locator)
+        self.driver.execute_script("arguments[0].click();", element)
