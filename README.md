@@ -1,17 +1,20 @@
-ECI Test Automation Project_team03 
-=
+# ECI Test Automation Project_team03
 
 **Automated test project for ECI services using pytest, Jenkins, and JMeter.**
 
-> **왜 나만 안 되는 걸까?** 그 의문에는 언제나 정답이 있습니다. \
+> 왜 나만 안 되는 걸까? 그 의문에는 언제나 정답이 있습니다.
+> 
+> 
 > 저희는 정답을 찾아내서 어디에서든 동작하게 만드는 사람들입니다.
+> 
 
+<br>
 
 ## 🔎Project Overview
 
 - 대상 서비스: **Elice Cloud Infrastructure(ECI)**
 - 목적: 클라우드 서비스의 동작을 확인하기 위한 API 기능 테스트, 성능 테스트, 사용자흐름을 고려한 E2E 테스트
-- 특징:
+- 프로젝트 주요 특징 :
     - **Page Object Model(POM)** 기반 구조
     - **명시적 대기**를 활용한 안정적인 테스트
     - **CI 환경(Jenkins)을 이용한 자동화**를 통해 주기적인 기능 및 성능 점검
@@ -20,89 +23,53 @@ ECI Test Automation Project_team03
     - 주요 기능을 기준으로 한 **사용자 중심 E2E 테스트 시나리오 구성**
     - 자원 상태 및 사용량 확인 API를 포함한 **서비스 가시성(Visibility) 기능 검증**
 
-## ⌨️Tech Stack
+<br>
 
-- **Language** : Python 3.11.6
-- **Test Framework** : pytest 8.3.4
-- **Browser Automation** : Selenium WebDriver 4.26.1(Chrome)
-- **CI/CD** : Jenkins
-- **Test case Management** : [Google Sheets](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?usp=sharing)
+## 💥프로젝트 결과 요약
 
+### ▪️API Test
+
+| **항목** | **결과** |
+| --- | --- |
+| **총 테스트 케이스** | **158개** |
+| **자동화 성공 케이스** | **137개** |
+| **실행 환경** | **병렬 6개 스레드** |
+| **테스트 총 소요 시간** | **약 3분** |
+| **Jenkins 성공률 평균** | **나중에추가%** |
+
+### ▪️E2E Test
+
+| **항목** | **결과** |
+| --- | --- |
+| **자동화 성공 시나리오** | **22개** |
+| **Critical Flow Coverage** | **VM & Resource 라이프사이클 전체 커버** |
+| **테스트 총 소요 시간** | ??? |
+
+### ▪️ Performance Test
+
+성능 테스트를 통해 ECI 서비스의 **최대 부하, 성능, 안정 구간을 도출**했습니다.
+
+| **항목** | **Threads / Ramp-up / Loop Count** |
+| --- | --- |
+| 최대 부하 (Stress) | 1300 / 40 / 30 |
+| 최대 처리 성능 (Upper Bound) | 1100 / 40 / 30 |
+| 서비스 안정 구간 (Stable Range) | 800 / 30 / 10 |
+
+<br>
 
 ## 📐Test Scope
 
-- [API Tests](project_root/tests/api/README.md)
-- [Performance Tests](project_root/performance/README.md)
-- [E2E Tests](project_root/tests/e2e/README.md)
+테스트는 API, UI, Performance 레이어로 분리하여 설계되었습니다. 각 테스트는 독립적으로 실행 가능하도록 구성되었습니다.
 
+하위 리스트에서 각 테스트 상세 README를 확인 하실 수 있습니다.
 
-## 🧱 Test Architecture (Optional)
+[🔗API Tests](project_root/tests/api/README.md)
 
-- 테스트는 API, UI, Performance 레이어로 분리하여 설계되었습니다.
-- 각 테스트는 독립적으로 실행 가능하도록 구성되었습니다.
+[🔗Performance Tests](project_root/performance/README.md)
 
+[🔗E2E Tests](project_root/tests/e2e/README.md)
 
-## 📊Test Coverage
-
-### ▪️API Domain Coverage
-- Authentication & Token
-- Home & Infra
-- Compute (Virtual Machine)
-- Network
-- Block Storage
-- Object Storage
-- Parallel File System
-
-### ▪️Performance Coverage
-- Load Test (GET APIs)
-- Spike Test (GET APIs)
-- Soak Test (POST APIs)
-
-    #### Performance Test Design Rationale
-    API의 특성에 따라 성능 테스트 유형을 구분하여 설계하였습니다.
-
-    - **GET API**는 조회 중심 요청으로, 사용자 트래픽 증가 및 순간적인 부하 변화에 대한
-      처리 능력을 검증하기 위해 **Load Test**와 **Spike Test**를 수행하였습니다.
-    - **POST API**는 리소스를 생성하는 상태 변경 요청으로,
-      단기 고부하보다 장시간 실행 시 안정성과 리소스 관리 여부가 중요하다고 판단하여
-      **Soak Test**를 중심으로 검증하였습니다.
-
-    - POST API에 대해서는 비현실적인 트래픽 패턴과 과도한 리소스 소모를 방지하기 위해
-      단기 고강도 Load/Spike 테스트를 의도적으로 제외하였습니다.
-
-### ▪️E2E Coverage
-- Virtual Machine creation user flow
-- Resource CRUD lifecycle (Create → Update → Delete)
-
-    #### E2E Test Execution Strategy
-    - E2E 테스트는 실제 사용자 흐름과 리소스 생명주기를 검증하는 특성상,
-    테스트 간 상태 공유 및 리소스 충돌 가능성이 존재합니다.
-    - 이에 따라 테스트 안정성과 결과 신뢰도를 우선하여
-    E2E 테스트는 병렬 실행에서 제외하고 순차 실행으로 설계하였습니다.
-
-
-## 📈 Test Pass Criteria
-
-### ▪️API Tests
-- HTTP status code 및 response schema 검증을 기준으로 테스트 통과 여부를 판단합니다.
-
-### ▪️E2E Tests
-- 주요 사용자 흐름이 오류 없이 수행되고, 기대 결과가 화면에 정상적으로 반영되는 경우 통과로 판단합니다.
-
-### ▪️Performance Tests
-- CI와 연동된 성능 회귀 테스트로, 성능이 기준 수준으로 유지되는지 주기적으로 검증합니다.
-- 부하 파라미터 표기 형식: **Threads / Ramp-up / Loop Count**
-
-    #### **Load Level Definition**
-    - 부하 최대 한계치(Stress): **1300 / 40 / 30**
-    - 최대 처리 성능 상한 구간(Upper Bound): **1100 / 40 / 30**
-    - 서비스 안정 구간(Stable Range): **800 / 30 / 10**
-
-    #### **Pass / Fail Criteria**
-    - Error Rate, Response Time, TPS 기준을 기반으로 성능 적합 여부를 판단합니다.
-    - Soak Test의 경우 예외적으로 **Response Time Stdev(표준편차)** 기준을 포함합니다.
-
-
+<br>
 
 ## ▶️How to Run
 
@@ -191,6 +158,64 @@ python -m pytest tests/e2e
 [GO Jenkins](http://61.107.202.228:8080/)
 </details>
 
+<br>
+
+## 📊Test Coverage
+
+### ▪️ API Domain
+
+**Account & Access API**: Authentication & Token
+
+**Platform API**: Home & Infra
+
+**Resource API**: Compute (VM), Network, Block Storage, Object Storage, Parallel File System
+
+### ▪️ Performance
+
+API 특성에 따라 성능 테스트 유형을 구분하여 설계하였습니다.
+
+**GET API는 Load/Spike** 테스트를, **POST API는 안정성 검증을 위한 Soak** 테스트를 중심으로 수행하였으며, POST API의 Load/Spike 테스트는 비현실적인 트래픽을 고려해 제외하였습니다.
+
+| Test Type | API | Rationale |
+| --- | --- | --- |
+| Load Test | GET | 조회 중심 API의 트래픽 증가 대응 능력 검증 |
+| Spike Test | GET | 순간적인 부하 변화 처리 능력 검증 |
+| Soak Test | POST | 상태 변경 API의 장시간 안정성 검증 |
+| (Excluded) Load / Spike | POST | 비현실적 트래픽 및 과도한 리소스 소모 방지 |
+
+### ▪️ E2E
+
+실제 사용자 흐름과 리소스 생명주기를 검증하는 특성상, 테스트 안정성과 결과 신뢰도를 우선하여 **E2E 테스트는 순차 실행으로 설계**하였습니다.
+
+| Scenario | Scope | Execution |
+| --- | --- | --- |
+| VM creation user flow | End-to-End | Sequential |
+| Resource lifecycle | Create → Update → Delete | Sequential |
+
+<br>
+
+## 📈 Test Pass Criteria
+
+테스트 결과를 정량적으로 평가하기 위해 테스트 유형별 성공 기준을 정의하였습니다.
+
+| Test Type | Pass Criteria |
+| --- | --- |
+| API Tests | HTTP status code 및 response schema 검증 통과 |
+| E2E Tests | 주요 사용자 흐름이 오류 없이 수행되고 기대 결과가 정상 반영 |
+| Performance Tests | 테스트로 도출한 서비스 안정 구간에서 Error Rate, Response Time, TPS 기준 적용 (Soak Test는 표준편차 포함) |
+
+<br>
+
+## 🛠 Tech Stack
+
+![Python](https://img.shields.io/badge/Python-3.11.6-3776AB?logo=python&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-8.3.4-0A9EDC?logo=pytest&logoColor=white)
+![Selenium](https://img.shields.io/badge/Selenium-4.26.1-43B02A?logo=selenium&logoColor=white)
+![Apache JMeter](https://img.shields.io/badge/Apache_JMeter-Performance_Testing-D22128?logo=apachejmeter&logoColor=white)
+![Jenkins](https://img.shields.io/badge/Jenkins-CI/CD-D24939?logo=jenkins&logoColor=white)
+![Google Sheets](https://img.shields.io/badge/Test_Cases-Google_Sheets-34A853?logo=googlesheets&logoColor=white)
+
+<br>
 
 ## 📄Test Results & Reporting
 
@@ -198,6 +223,8 @@ python -m pytest tests/e2e
 - Allure 리포트를 통해 테스트 성공/실패 여부, 실패 사유 및 실행 히스토리를 시각적으로 제공합니다.
 - Jenkins 빌드 실행 후 Allure 리포트를 통해 각 테스트 단계별 결과를 확인할 수 있습니다.
 - 상세 실행 로그는 Jenkins Console Output 및 Allure 리포트를 통해 확인합니다.
+
+<br>
 
 ## ⚠️ Known Limitations & Assumptions
 
