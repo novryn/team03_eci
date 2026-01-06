@@ -174,11 +174,11 @@ def test_sc_022_permission_crud(logged_in_setup):
 
     page.click(locator.PERMISSION_BUCKET_DROPDOWN)
     bucket_option = locator.get_dropdown_option(bucket_name)
-    page.click(bucket_option)
+    page.click_with_js(bucket_option)
 
     page.click(locator.PERMISSION_TYPE_DROPDOWN)
     permission_option = locator.get_dropdown_option("읽기 전용")
-    page.click(permission_option)
+    page.click_with_js(permission_option)
 
     page.click(locator.PERMISSION_SUBMIT_BTN)
 
@@ -210,7 +210,7 @@ def test_sc_022_permission_crud(logged_in_setup):
 
     page.click(locator.PERMISSION_TYPE_DROPDOWN)
     permission_option = locator.get_dropdown_option("읽기/쓰기")
-    page.click(permission_option)
+    page.click_with_js(permission_option)
 
     modal_save_btn = (
         By.XPATH,
