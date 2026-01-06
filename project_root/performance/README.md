@@ -124,7 +124,9 @@ performance/
 
 ## ▪테스트 케이스 설계
 
-> 아래 사진은 성능 테스트의 테스트 시나리오 입니다.                                                                                        **📎 [전체 성능 테스트 케이스](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?gid=1360156691#gid=1360156691)** 에서 더 자세히 확인할 수 있습니다.
+> 아래 사진은 성능 테스트의 테스트 시나리오
+입니다.
+**📎 [전체 성능 테스트 케이스](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?gid=1360156691#gid=1360156691)** 에서 더 자세히 확인할 수 있습니다.
 > 
 
 ![image.png](attachment:bd6b6ee7-0a25-43f1-9437-0d14cd27c001:image.png)
@@ -135,7 +137,9 @@ performance/
 
 ## ▪ 성능 지표 & SLA 기준
 
-> 아래 표는 각 성능 테스트에 대한 SLA입니다. 🔗[성능 테스트 기준](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?gid=185219948#gid=185219948) 에서 더 자세히 확인할 수 있습니다.    모든 성능 테스트는 .jtl 결과를 Python 분석 스크립트로 자동 판정 가능합니다.
+> 아래 표는 각 성능 테스트에 대한 SLA입니다.
+🔗[성능 테스트 기준](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?gid=185219948#gid=185219948) 에서 더 자세히 확인할 수 있습니다.
+모든 성능 테스트는 .jtl 결과를 Python 분석 스크립트로 자동 판정 가능합니다.
 > 
 
 ---
