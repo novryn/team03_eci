@@ -4,6 +4,7 @@ from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.keys import Keys
 
 
+
 class BasePage:
     def __init__(self, driver, timeout=30):
         self.driver = driver
