@@ -1,5 +1,8 @@
 from selenium.webdriver.common.by import By
 
+# 홈
+HOME_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='홈']]")
+
 
 # 가상 네트워크
 NETWORK_BTN = (By.XPATH, "//div[@role='button'][.//span[text()='네트워크']]")

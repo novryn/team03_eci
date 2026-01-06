@@ -33,8 +33,7 @@ def test_sg_013_pip_view_edit_delete(hybrid_test_setup):
     assert get_res.status_code == 200
     
     detail_data = get_res.json()
-    created_ip = detail_data["ip"]  
-    
+    created_ip = detail_data["ip"]
  
     base = BasePage(driver)
     base.click(locator.NETWORK_BTN)
@@ -42,16 +41,13 @@ def test_sg_013_pip_view_edit_delete(hybrid_test_setup):
     
     pip_list = PublicIpListPage(driver)
   
-
     pip_list.open_detail_by_ip(created_ip)
     detail_ip = base.wait_visibility_element(locator.PIP_DETAIL_IP).text.strip()
     assert detail_ip == created_ip, "⛔test_sg_013_pip_view_edit_delete, 상세 페이지 IP 불일치"
     
-
     base.click(locator.EDIT_BTN)
   
     base.click(locator.CANCEL_PIP_BTN)
-    
 
     base.click(locator.DELETE_BTN)
     base.click(locator.DELETE_CONFIRM_BTN)
@@ -70,7 +66,6 @@ def test_sg_013_pip_view_edit_delete(hybrid_test_setup):
     assert created_ip not in pip_list.get_all_public_ips(), \
         "⛔test_sg_013_pip_view_edit_delete, UI에서 삭제 확인 실패"
    
-
 
 @pytest.mark.e2e
 def test_sg_014_vnet_create_to_delete(logged_in_setup):
@@ -104,7 +99,6 @@ def test_sg_014_vnet_create_to_delete(logged_in_setup):
     WebDriverWait(driver, 10).until(
     lambda d: d.find_element(*locator.DETAIL_NAME).text.strip() == edited_vnet_name)
 
-    
     base.click(locator.DELETE_BTN)
     WebDriverWait(driver, 5).until(EC.visibility_of_element_located((
         By.XPATH, "//div[@role='dialog']")))
@@ -141,7 +135,6 @@ def test_sg_015_subnet_create_to_delete(logged_in_setup):
     created_vnet = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable((By.XPATH,f"//td[normalize-space()='{target_vnet_name}']")))
 
-
     base.click(locator.NETWORK_BTN)
     base.click(locator.SUBNET_BTN)
     base.click(locator.SUBNET_CREATE_BTN)
@@ -151,11 +144,9 @@ def test_sg_015_subnet_create_to_delete(logged_in_setup):
 
     WebDriverWait(driver, 5).until(lambda d: d.find_element(*locator.NAME_INPUT)
                                    .get_attribute("value") == target_subnet_name)
-
     combo = WebDriverWait(driver, 10).until(
     EC.visibility_of_element_located(locator.VNET_COMBO_INPUT))
     combo.click()
-
 
     driver.execute_script("arguments[0].value = '';", combo)
     combo.click()
@@ -189,7 +180,6 @@ def test_sg_015_subnet_create_to_delete(logged_in_setup):
     WebDriverWait(driver, 10).until(
     lambda d: d.find_element(*locator.DETAIL_NAME).text.strip() == edited_subnet_name)
 
-    
     base.click(locator.DELETE_BTN)
     WebDriverWait(driver, 5).until(EC.visibility_of_element_located((
         By.XPATH, "//div[@role='dialog']")))
@@ -226,7 +216,6 @@ def test_sg_016_nic_create_to_delete(logged_in_setup):
     target_nic_name = f"nic-team03-e2etest-{ts}"
     edited_nic_name = f"{target_nic_name}-edited"
 
-
     base.click(locator.NT_MENU)
     base.click(locator.vnet_menu)
     base.click(locator.VNET_CREATE_BTN)
@@ -238,7 +227,6 @@ def test_sg_016_nic_create_to_delete(logged_in_setup):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH,f"//td[normalize-space()='{target_vnet_name}']")))
 
-
     base.click(locator.NETWORK_BTN)
     base.click(locator.SUBNET_BTN)
     base.click(locator.SUBNET_CREATE_BTN)
@@ -248,7 +236,6 @@ def test_sg_016_nic_create_to_delete(logged_in_setup):
     WebDriverWait(driver, 5).until(lambda d: d.find_element(*locator.NAME_INPUT)
                                 .get_attribute("value") == target_subnet_name)
 
-  
     combo = base.wait_visibility_element(locator.VNET_COMBO_INPUT)
     combo.click()
     combo.send_keys(target_vnet_name)
@@ -261,19 +248,15 @@ def test_sg_016_nic_create_to_delete(logged_in_setup):
     form_title = driver.find_element(By.XPATH, "//h6[contains(text(), '서브넷 생성')]")
     form_title.click()
 
-
     submit_btn = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable(locator.SUBMIT_BTN))
     submit_btn.click()
-
 
     success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_subnet_name}']")
     base.wait_visibility_element(success_xpath)
 
     WebDriverWait(driver, 10).until(EC.element_to_be_clickable((
     By.XPATH, f"//td[normalize-space()='{target_subnet_name}']")))
-
-
  
     base.click(locator.NIC_BTN)
     base.click(locator.NIC_CREATE_BTN)
@@ -282,12 +265,9 @@ def test_sg_016_nic_create_to_delete(logged_in_setup):
     WebDriverWait(driver, 5).until(lambda d: d.find_element(*locator.NAME_INPUT)
                                 .get_attribute("value") == target_nic_name)
 
-
-
     select_box = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable(locator.SUBNET_SELECT_VALUE))
     select_box.click()
-
 
     option = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable((
@@ -301,11 +281,8 @@ def test_sg_016_nic_create_to_delete(logged_in_setup):
         EC.element_to_be_clickable(locator.SUBMIT_BTN))
     submit_btn.click()
 
-
-
     WebDriverWait(driver, 20).until(
         EC.presence_of_element_located((By.XPATH, f"//td[normalize-space()='{target_nic_name}']")))
-
 
     driver.find_element(By.XPATH, f"//td[normalize-space()='{target_nic_name}']").click()
     base.wait_visibility_element(locator.EDIT_BTN)
@@ -325,7 +302,6 @@ def test_sg_016_nic_create_to_delete(logged_in_setup):
 
     WebDriverWait(driver, 15).until_not(
         EC.presence_of_element_located((By.XPATH, f"//td[normalize-space()='{edited_nic_name}']")))
-
 
     base.click(locator.SUBNET_BTN)
     subnet_row = WebDriverWait(driver, 10).until(
