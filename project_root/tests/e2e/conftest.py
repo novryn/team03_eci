@@ -135,30 +135,3 @@ def storage_setup(logged_in_setup):
     page.wait_visibility_element(success_xpath)
 
 
-# 블록스토리지 정리
-@pytest.fixture
-def cleanup_block_storage(logged_in_setup):
-    page = BasePage(logged_in_setup)
-    yield
-    
-    blk_name = "disk-team03-e2etest"
-    blk_xpath = (By.XPATH, f"//tbody/tr/td[text()='{blk_name}']")
-
-    try:
-        page.click(locator.STORAGE_BTN)
-        page.click(locator.BLK_STORAGE_BTN)
-
-        elements = page.find_elements(blk_xpath)
-        if not elements:
-            return
-
-        page.click(blk_xpath)
-        page.click(locator.DELETE_BTN)
-        page.wait_visibility_element((By.XPATH, "//div[@role='dialog']"))
-        page.click(locator.DELETE_CONFIRM_BTN)
-
-        page.wait.until_not(
-            lambda d: d.find_elements(By.XPATH, f"//tbody/tr/td[text()='{blk_name}']")
-        )
-    except Exception as e:
-        print(f"[cleanup_block_storage] cleanup 실패: {e}")
