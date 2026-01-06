@@ -63,11 +63,11 @@
 
 하위 리스트에서 각 테스트 상세 README를 확인 하실 수 있습니다.
 
-[🔗API Tests](https://www.notion.so/qa_track/class_02/qa-project2/team_3/team03_eci/-/blob/develop/project_root/tests/api/README.md)
+[🔗API Tests](project_root/tests/api/README.md)
 
-[🔗Performance Tests](https://www.notion.so/qa_track/class_02/qa-project2/team_3/team03_eci/-/blob/develop/project_root/performance/README.md)
+[🔗Performance Tests](project_root/performance/README.md)
 
-[🔗E2E Tests](https://www.notion.so/qa_track/class_02/qa-project2/team_3/team03_eci/-/blob/develop/project_root/tests/e2e/README.md)
+[🔗E2E Tests](project_root/tests/e2e/README.md)
 
 <br>
 
