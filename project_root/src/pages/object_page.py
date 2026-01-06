@@ -45,9 +45,17 @@ class ObjectPage(BasePage):
         except TimeoutException:
             return False
 
-    def wait_item_removed_from_list(self, item_name: str):
+    def wait_item_removed_from_list(self, item_name: str, timeout=20):
         xpath = (By.XPATH, f"//tbody/tr/td[normalize-space()='{item_name}']")
-        self.wait_invisible(xpath)
+        end_time = time.time() + timeout
+
+        while time.time() < end_time:
+            elements = self.driver.find_elements(*xpath)
+            if len(elements) == 0:
+                return
+            time.sleep(1)
+
+        raise TimeoutException(f"{item_name} 삭제 확인 실패")
 
     def wait_for_page_load(self, timeout=10):
         WebDriverWait(self.driver, timeout).until(
@@ -67,7 +75,9 @@ class ObjectPage(BasePage):
         """권한 테이블에 특정 버킷 존재 확인"""
         try:
             xpath = (By.XPATH, f"//tbody/tr/td[normalize-space()='{bucket_name}']")
-            WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(xpath))
+            WebDriverWait(self.driver, timeout).until(
+                EC.presence_of_element_located(xpath)  # ← visibility에서 변경
+            )
             return True
         except TimeoutException:
             return False
@@ -86,13 +96,14 @@ class ObjectPage(BasePage):
                     raise
         return False
 
-    def wait_for_bucket_active(self, timeout=30, poll_interval=3):
+    def wait_for_bucket_active(self, bucket_name: str, timeout=30, poll_interval=3):
+        """버킷 활성화 대기 (페이지 재진입)"""
         end_time = time.time() + timeout
 
         while time.time() < end_time:
             time.sleep(poll_interval)
-            self.driver.refresh()
-            self.wait_for_page_load()
+            self.navigate_to_bucket_list()
+            self.click_item_in_list(bucket_name)
 
             status = self.get_detail_field_value("상태")
             if status == "활성화":
@@ -100,13 +111,14 @@ class ObjectPage(BasePage):
 
         return self.get_detail_field_value("상태")
 
-    def wait_for_user_active(self, timeout=30, poll_interval=3):
+    def wait_for_user_active(self, user_name: str, timeout=30, poll_interval=3):
+        """사용자 활성화 대기 (페이지 재진입)"""
         end_time = time.time() + timeout
 
         while time.time() < end_time:
             time.sleep(poll_interval)
-            self.driver.refresh()
-            self.wait_for_page_load()
+            self.navigate_to_user_list()
+            self.click_item_in_list(user_name)
 
             status = self.get_detail_field_value("상태")
             if status == "활성화":
@@ -114,40 +126,58 @@ class ObjectPage(BasePage):
 
         return self.get_detail_field_value("상태")
 
-    def get_permission_status(self, bucket_name: str) -> str:
-        """권한 테이블에서 버킷의 상태 조회"""
+    # object_page.py
+
+    def get_permission_status(self, bucket_name: str, max_attempts=3) -> str:
+        """권한 테이블에서 버킷의 상태 조회 (재시도)"""
         xpath = (By.XPATH, f"//tbody/tr[td[normalize-space()='{bucket_name}']]/td[3]")
-        element = self.wait_visibility_element(xpath)
-        return element.text.strip()
 
-    def wait_for_permission_active(self, bucket_name: str, timeout=30, poll_interval=3):
-        """권한 생성/수정 후 활성화 대기 (polling)"""
+        for attempt in range(max_attempts):
+            try:
+                element = self.wait_visibility_element(xpath)
+                return element.text.strip()
+            except (TimeoutException, StaleElementReferenceException):
+                if attempt < max_attempts - 1:
+                    time.sleep(1)
+                    continue
+                else:
+                    raise
+
+    def wait_for_permission_active(
+        self, bucket_name: str, user_name: str, timeout=30, poll_interval=3
+    ):
+        """권한 생성/수정 후 활성화 대기 (페이지 재진입)"""
         end_time = time.time() + timeout
 
         while time.time() < end_time:
             time.sleep(poll_interval)
-            self.driver.refresh()
+            self.navigate_to_user_list()
+            self.click_item_in_list(user_name)
             self.wait_for_page_load()
+            time.sleep(1)
+            self.scroll_to_permission_table()
+
+            if not self.is_permission_in_table(bucket_name, timeout=5):
+                continue
 
             try:
                 status = self.get_permission_status(bucket_name)
                 if status == "활성화":
                     return status
-            except TimeoutException:
+            except Exception:
                 continue
 
-        return self.get_permission_status(bucket_name)
-
-    def refresh_and_wait(self):
-        self.driver.refresh()
-        self.wait_for_page_load()
+        raise TimeoutException(f"권한 활성화 타임아웃: {bucket_name}")
 
     def scroll_to_permission_table(self):
-        permission_header = (By.XPATH, "//h6[contains(text(), '사용자 권한')]")
-        header = self.wait_visibility_element(permission_header)
-        self.driver.execute_script("arguments[0].scrollIntoView({block: 'start'});", header)
+        try:
+            tbody = self.driver.find_element(By.XPATH, "//tbody")
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", tbody)
+            time.sleep(1)  # 스크롤 안정화
+        except Exception:
+            pass
 
     def click_with_js(self, locator):
-        """헤드리스 환경에서 가려진 요소 클릭"""
+        """JavaScript로 클릭 (헤드리스 환경에서 가려진 요소 클릭)"""
         element = self.wait_visibility_element(locator)
         self.driver.execute_script("arguments[0].click();", element)

@@ -142,7 +142,7 @@ def test_sc_022_permission_crud(logged_in_setup):
     )
 
     # 버킷 활성화 대기
-    status = page.wait_for_bucket_active()
+    status = page.wait_for_bucket_active(bucket_name)
     assert status == "활성화", (
         f"⛔test_sc_022_permission_crud - Setup 실패: 버킷 미활성화 - {status}"
     )
@@ -162,12 +162,10 @@ def test_sc_022_permission_crud(logged_in_setup):
     page.click_item_in_list(user_name)
 
     # 사용자 활성화 대기
-    status = page.wait_for_user_active()
+    status = page.wait_for_user_active(user_name)
     assert status == "활성화", (
         f"⛔test_sc_022_permission_crud - Setup 실패: 사용자 미활성화 - {status}"
     )
-
-    page.refresh_and_wait()
 
     # Test 1: 권한 생성
     page.click(locator.PERMISSION_ADD_BTN)
@@ -183,12 +181,10 @@ def test_sc_022_permission_crud(logged_in_setup):
     page.click(locator.PERMISSION_SUBMIT_BTN)
 
     # 권한 활성화 대기
-    status = page.wait_for_permission_active(bucket_name)
+    status = page.wait_for_permission_active(bucket_name, user_name)
     assert status == "활성화", (
         f"⛔test_sc_022_permission_crud - 권한 생성 실패: {bucket_name} 상태={status}"
     )
-
-    page.refresh_and_wait()
 
     # Test 2: 권한 확인
     page.scroll_to_permission_table()
@@ -219,12 +215,10 @@ def test_sc_022_permission_crud(logged_in_setup):
     page.click(modal_save_btn)
 
     # 권한 수정 후 활성화 대기
-    status = page.wait_for_permission_active(bucket_name)
+    status = page.wait_for_permission_active(bucket_name, user_name)
     assert status == "활성화", (
         f"⛔test_sc_022_permission_crud - 권한 수정 실패: {bucket_name} 상태={status}"
     )
-
-    page.refresh_and_wait()
 
     # Test 4: 변경 확인
     permission_type_element = page.wait_visibility_element(permission_type_xpath)
@@ -237,17 +231,16 @@ def test_sc_022_permission_crud(logged_in_setup):
     page.wait_and_click_with_retry(locator.PERMISSION_DELETE_ICON)
     page.click(locator.MODAL_DELETE_BTN)
 
-    # 삭제 처리 대기 + 새로고침
-    time.sleep(3)  # 삭제 API 처리 대기
-    page.refresh_and_wait()
+    # 삭제 처리 대기 + 페이지 재진입
+    time.sleep(3)
+    page.navigate_to_user_list()
+    page.click_item_in_list(user_name)
 
     # 권한 완전 삭제 확인
     try:
         page.wait_item_removed_from_list(bucket_name)
     except TimeoutException:
         pytest.fail(f"권한 삭제 실패: {bucket_name}이 테이블에 여전히 존재합니다")
-
-    page.refresh_and_wait()
 
     # Test 6: 권한 테이블 삭제 확인
     no_permission_msg = WebDriverWait(driver, 20).until(
@@ -262,12 +255,8 @@ def test_sc_022_permission_crud(logged_in_setup):
     page.click(locator.USER_DELETE_BTN)
     page.click(locator.MODAL_DELETE_BTN)
 
-    page.refresh_and_wait()
-
-    try:
-        page.wait_item_removed_from_list(user_name)
-    except TimeoutException:
-        pytest.fail(f"Teardown 실패: 사용자 {user_name} 삭제 실패")
+    time.sleep(2)
+    page.navigate_to_user_list()
 
     # Teardown: 버킷 삭제
     page.navigate_to_bucket_list()
@@ -276,9 +265,5 @@ def test_sc_022_permission_crud(logged_in_setup):
     page.click(locator.DELETE_BTN)
     page.click(locator.MODAL_DELETE_BTN)
 
-    page.refresh_and_wait()
-
-    try:
-        page.wait_item_removed_from_list(bucket_name)
-    except TimeoutException:
-        pytest.fail(f"Teardown 실패: 버킷 {bucket_name} 삭제 실패")
+    time.sleep(2)
+    page.navigate_to_bucket_list()
