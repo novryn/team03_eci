@@ -16,10 +16,10 @@ load_dotenv()
 def driver():
     options = webdriver.ChromeOptions()
 
-    options.add_argument('--headless=new')
-    options.add_argument('--no-sandbox')
-    options.add_argument('--disable-dev-shm-usage')
-    options.add_argument('--window-size=1920,1080')
+    # options.add_argument('--headless=new')
+    # options.add_argument('--no-sandbox')
+    # options.add_argument('--disable-dev-shm-usage')
+    # options.add_argument('--window-size=1920,1080')
     options.add_argument('--log-level=3')
 
     options.add_experimental_option('excludeSwitches', ['enable-logging'])
@@ -35,11 +35,9 @@ def logged_in_setup(driver):
     user_pw = os.getenv("ECI_PASSWORD")
     
     login_page = LoginPage(driver)
-    
-    driver.get("https://qatrack.elice.io/eci/home") 
-    
+    driver.get("https://qatrack.elice.io/eci/home")
     login_page.login(username=user_id, password_value=user_pw)
-    
+
     yield driver
 
 
@@ -133,5 +131,4 @@ def storage_setup(logged_in_setup):
 
     success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_storage_name}']")
     page.wait_visibility_element(success_xpath)
-
 
