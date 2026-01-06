@@ -11,7 +11,6 @@ from src.utils.endpoints import Endpoints
 
 
 @pytest.mark.e2e
-@pytest.mark.lifecycle
 def test_sg_013_pip_view_edit_delete(hybrid_test_setup):
     api = hybrid_test_setup['api']
     driver = hybrid_test_setup['driver']
