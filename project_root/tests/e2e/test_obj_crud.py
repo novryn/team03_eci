@@ -7,7 +7,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from src.utils import locator
 from src.pages.object_page import ObjectPage
 
-
+@pytest.mark.e2e
 def test_sc_020_bucket_crud(logged_in_setup):
     driver = logged_in_setup
     page = ObjectPage(driver)
@@ -63,7 +63,7 @@ def test_sc_020_bucket_crud(logged_in_setup):
     except TimeoutException:
         pytest.fail(f"버킷 삭제 실패: {bucket_name_renamed}이 목록에 여전히 존재합니다")
 
-
+@pytest.mark.e2e
 def test_sc_021_user_crud(logged_in_setup):
     driver = logged_in_setup
     page = ObjectPage(driver)
@@ -118,7 +118,7 @@ def test_sc_021_user_crud(logged_in_setup):
     except TimeoutException:
         pytest.fail(f"사용자 삭제 실패: {user_name_renamed}이 목록에 여전히 존재합니다")
 
-
+@pytest.mark.e2e
 def test_sc_022_permission_crud(logged_in_setup):
     driver = logged_in_setup
     page = ObjectPage(driver)
