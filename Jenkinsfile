@@ -220,8 +220,25 @@ pipeline {
                 '''
             }
         }
+
+           stage('Run E2E Tests') {
+        steps {
+            sh '''
+            cd project_root
+            echo "=== RUN E2E TESTS (SEQUENTIAL) ==="
+
+            # 웹콘솔 제약 때문에 임시 설치 로직 유지
+            python3 -m ensurepip --upgrade || true
+            python3 -m pip install --user allure-pytest || true
+
+            .venv/bin/python -m pytest tests/e2e -v \
+            --alluredir=allure-results
+            '''
+            }
+        }
     }
 
+ 
     post {
         always {
             allure(
