@@ -57,6 +57,36 @@
 
 <br>
 
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="assets/images/project2_2.png" width="380">
+      <br>
+      <sub>자동화 결함 감소 추이</sub>
+    </td>
+    <td align="center">
+      <img src="assets/images/project2_1.png" width="380">
+      <br>
+      <sub>테스트 커버리지 확장(%)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="assets/images/project2_3.png" width="380">
+      <br>
+      <sub>Flaky Test 비율(%)</sub>
+    </td>
+    <td align="center">
+      <img src="assets/images/project2_4.png" width="380">
+      <br>
+      <sub>실행 시간 개선</sub>
+    </td>
+  </tr>
+</table>
+
+
+
 ## 📐Test Scope
 
 테스트는 API, UI, Performance 레이어로 분리하여 설계되었습니다. 각 테스트는 독립적으로 실행 가능하도록 구성되었습니다.
