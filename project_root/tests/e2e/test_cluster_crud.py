@@ -40,10 +40,7 @@ def test_sc_012_cluster_crud(logged_in_setup):
     # 2. 생성
     page.click(locator.VC_CREATE_BTN)
 
-    name_input = page.wait_visibility_element(locator.VC_NAME_INPUT)
-    name_input.send_keys(Keys.CONTROL + "a")
-    name_input.send_keys(Keys.BACKSPACE)
-    name_input.send_keys(cluster_name)
+    page.clear_and_type(locator.VC_NAME_INPUT, cluster_name)
 
     page.click(locator.VC_AZ_DROPDOWN)
     page.click((By.XPATH, locator.VC_AZ_OPTION_XPATH.format(availability_zone)))
@@ -62,10 +59,7 @@ def test_sc_012_cluster_crud(logged_in_setup):
 
     page.click(locator.VC_EDIT_BTN)
 
-    edit_input = page.wait_visibility_element(locator.VC_NAME_INPUT)
-    edit_input.send_keys(Keys.CONTROL + "a")
-    edit_input.send_keys(Keys.BACKSPACE)
-    edit_input.send_keys(updated_cluster_name)
+    page.clear_and_type(locator.VC_NAME_INPUT, updated_cluster_name)
 
     page.click(locator.VC_SAVE_BTN)
 
