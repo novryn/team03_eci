@@ -124,18 +124,21 @@ performance/
 
 ## ▪테스트 케이스 설계
 
-> 아래 사진은 성능 테스트의 테스트 시나리오 입니다.                                                                                        **📎 [전체 성능 테스트 케이스](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?gid=1360156691#gid=1360156691)** 에서 더 자세히 확인할 수 있습니다.
+> 아래 사진은 성능 테스트의 테스트 시나리오
+입니다.
+**📎 [전체 성능 테스트 케이스](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?gid=1360156691#gid=1360156691)** 에서 더 자세히 확인할 수 있습니다.
 > 
 
-![image.png](attachment:bd6b6ee7-0a25-43f1-9437-0d14cd27c001:image.png)
-
+![전체 성능 테스트 케이스](/uploads/95c70c13467e9817c31fec93e4c8a44e/전체_성능테스트_케이스.png)
 ### 
 
 ---
 
 ## ▪ 성능 지표 & SLA 기준
 
-> 아래 표는 각 성능 테스트에 대한 SLA입니다. 🔗[성능 테스트 기준](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?gid=185219948#gid=185219948) 에서 더 자세히 확인할 수 있습니다.    모든 성능 테스트는 .jtl 결과를 Python 분석 스크립트로 자동 판정 가능합니다.
+> 아래 표는 각 성능 테스트에 대한 SLA입니다.
+🔗[성능 테스트 기준](https://docs.google.com/spreadsheets/d/1e8LNYk1bJ4Kj9FAFixmPWQUegHEZanXB-SdNI_wVGUc/edit?gid=185219948#gid=185219948) 에서 더 자세히 확인할 수 있습니다.
+모든 성능 테스트는 .jtl 결과를 Python 분석 스크립트로 자동 판정 가능합니다.
 > 
 
 ---
@@ -233,7 +236,7 @@ py performance/scripts/analyze_result.py performance/result/ct_vm_get_load-250.j
 
 ### 📸 Load Test 실행 결과 (ct_vm_get_load.jmx)
 
-![image.png](attachment:b24347fe-8617-4766-9bed-781211c47058:image.png)
+![SLA_PASS](/uploads/b9fdd1d634ce3a11f72f885ad039ca19/SLA_PASS.png)
 
 ✅ **SLA 충족 시 → PASS**
 
@@ -241,7 +244,7 @@ py performance/scripts/analyze_result.py performance/result/ct_vm_get_load-250.j
 
 ### 📸 Load Test 실행 결과 (SLA 미충족 사례)
 
-![image.png](attachment:b46dfdc6-a52c-4511-8873-0b85958b5315:image.png)
+![SLA_FAIL](/uploads/f5517df5d1dd390dbe4236ef15d21beb/SLA_FAIL.png)
 
 ❌ **SLA 미충족 시 → ERROR**
 
