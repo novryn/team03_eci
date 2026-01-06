@@ -37,7 +37,7 @@
 | GET | /organization/resource_usage | - | vm_count, storage_gb, gpu, cpu, memory | 200 |
 | POST | /compute/virtual-machine/new | name, zone_id, instance_type_id | id (UUID) | 200 |
 | PATCH | /network/network-interface/{ID}/edit | name (UUID) | id (UUID) | 200 |
-| DELETE | /block-storage/block-storage |  | id(UUID),status | 200 |
+| DELETE | /block-storage/block-storage | - | id(UUID),status | 200 |
 
 - **전체 API 명세서 미리보기**
 <img src="/uploads/b8f815131837f88d7604bede79c829ff/스크린샷_2026-01-05_164343.png" width="70%"/>
@@ -48,7 +48,8 @@
 
 ### 설계 기준
 
-테스트 케이스는 기능 단위로 엔드포인트를 나누어 설계하였으며, 정상 흐름과 예외 케이스 모두 포함하도록 작성했습니다. 가능한 한 많은 시나리오를 포함하여 API 커버리지를 최대화하려고 노력했습니다. 
+테스트 케이스는 기능 단위로 엔드포인트를 나누어 설계하였으며, 정상 흐름과 예외 케이스 모두 포함하도록 작성했습니다.
+가능한 한 많은 시나리오를 포함하여 API 커버리지를 최대화하려고 노력했습니다. 
 이를 통해 API의 안정성과 신뢰성을 높이는 데 중점을 두었습니다.
 
 
@@ -124,4 +125,3 @@
 
 <br>
 
-## ▪️ 트러블슈팅
