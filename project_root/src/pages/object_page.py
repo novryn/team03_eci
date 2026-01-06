@@ -4,6 +4,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.common.exceptions import (
     StaleElementReferenceException,
     ElementClickInterceptedException,
+    TimeoutException,
 )
 from src.pages.base_page import BasePage
 from src.utils import locator
@@ -12,9 +13,7 @@ import time
 
 class ObjectPage(BasePage):
     def get_detail_field_value(self, label: str) -> str:
-        """
-        상세 페이지에서 라벨에 해당하는 값을 가져옴
-        """
+        """상세 페이지에서 라벨에 해당하는 값 조회"""
         xpath = (
             f"//p[normalize-space()='{label}']"
             "/following-sibling::div[1]"
@@ -43,12 +42,12 @@ class ObjectPage(BasePage):
             xpath = (By.XPATH, f"//tbody/tr/td[normalize-space()='{item_name}']")
             WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(xpath))
             return True
-        except:
+        except TimeoutException:
             return False
 
     def wait_item_removed_from_list(self, item_name: str):
         xpath = (By.XPATH, f"//tbody/tr/td[normalize-space()='{item_name}']")
-        self.wait_invisible(xpath)  # timeout=20 고정
+        self.wait_invisible(xpath)
 
     def wait_for_page_load(self, timeout=10):
         WebDriverWait(self.driver, timeout).until(
@@ -56,45 +55,22 @@ class ObjectPage(BasePage):
         )
 
     def wait_for_title_change(self, expected_title: str, timeout=10):
-        WebDriverWait(self.driver, timeout).until(
-            lambda d: self.get_detail_page_title() == expected_title
-        )
-
-    def is_permission_in_table(self, bucket_name: str, timeout=10) -> bool:
-        """사용자 권한 테이블에 특정 버킷이 있는지 확인"""
-        try:
-            from selenium.webdriver.support.ui import WebDriverWait
-
-            # 간단하게 모든 td를 찾아서 텍스트 비교
-            def check_bucket_in_table(driver):
-                tds = driver.find_elements(By.XPATH, "//tbody/tr/td")
-                return any(bucket_name in td.text for td in tds)
-
-            WebDriverWait(self.driver, timeout).until(check_bucket_in_table)
-            return True
-        except:
-            return False
-
-    def wait_for_permission_status_stable(self, bucket_name: str, timeout=30):
-        def is_stable(driver):
+        def check_title(driver):
             try:
-                # 1. 테이블에 권한이 있는지 확인
-                if not self.is_permission_in_table(bucket_name):
-                    return False
-
-                # 2. 상태가 "활성화"인지 확인
-                status_xpath = (By.XPATH, f"//tbody/tr[td[text()='{bucket_name}']]/td[3]")
-                status = driver.find_element(*status_xpath).text
-
-                # "활성화" 상태면 안정
-                return status == "활성화"
-            except:
+                return self.get_detail_page_title() == expected_title
+            except StaleElementReferenceException:
                 return False
 
-        WebDriverWait(self.driver, timeout).until(is_stable)
+        WebDriverWait(self.driver, timeout).until(check_title)
 
-        # 추가 안전 대기
-        time.sleep(1)
+    def is_permission_in_table(self, bucket_name: str, timeout=10) -> bool:
+        """권한 테이블에 특정 버킷 존재 확인"""
+        try:
+            xpath = (By.XPATH, f"//tbody/tr/td[normalize-space()='{bucket_name}']")
+            WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(xpath))
+            return True
+        except TimeoutException:
+            return False
 
     def wait_and_click_with_retry(self, locator, max_attempts=3, wait_between=2):
         for attempt in range(max_attempts):
@@ -109,3 +85,64 @@ class ObjectPage(BasePage):
                 else:
                     raise
         return False
+
+    def wait_for_bucket_active(self, timeout=30, poll_interval=3):
+        end_time = time.time() + timeout
+
+        while time.time() < end_time:
+            time.sleep(poll_interval)
+            self.driver.refresh()
+            self.wait_for_page_load()
+
+            status = self.get_detail_field_value("상태")
+            if status == "활성화":
+                return status
+
+        return self.get_detail_field_value("상태")
+
+    def wait_for_user_active(self, timeout=30, poll_interval=3):
+        end_time = time.time() + timeout
+
+        while time.time() < end_time:
+            time.sleep(poll_interval)
+            self.driver.refresh()
+            self.wait_for_page_load()
+
+            status = self.get_detail_field_value("상태")
+            if status == "활성화":
+                return status
+
+        return self.get_detail_field_value("상태")
+
+    def get_permission_status(self, bucket_name: str) -> str:
+        """권한 테이블에서 버킷의 상태 조회"""
+        xpath = (By.XPATH, f"//tbody/tr[td[normalize-space()='{bucket_name}']]/td[3]")
+        element = self.wait_visibility_element(xpath)
+        return element.text.strip()
+
+    def wait_for_permission_active(self, bucket_name: str, timeout=30, poll_interval=3):
+        """권한 생성/수정 후 활성화 대기 (polling)"""
+        end_time = time.time() + timeout
+
+        while time.time() < end_time:
+            time.sleep(poll_interval)
+            self.driver.refresh()
+            self.wait_for_page_load()
+
+            try:
+                status = self.get_permission_status(bucket_name)
+                if status == "활성화":
+                    return status
+            except TimeoutException:
+                continue
+
+        return self.get_permission_status(bucket_name)
+
+    def refresh_and_wait(self):
+        self.driver.refresh()
+        self.wait_for_page_load()
+
+    def scroll_to_permission_table(self):
+        permission_header = (By.XPATH, "//h6[contains(text(), '사용자 권한')]")
+        header = self.wait_visibility_element(permission_header)
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'start'});", header)
