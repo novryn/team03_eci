@@ -132,4 +132,3 @@ def storage_setup(logged_in_setup):
     success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_storage_name}']")
     page.wait_visibility_element(success_xpath)
 
-

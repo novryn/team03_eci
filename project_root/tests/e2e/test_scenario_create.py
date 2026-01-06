@@ -1,3 +1,4 @@
+import pytest
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -5,6 +6,7 @@ from src.utils import locator
 from src.pages.base_page import BasePage
 
 
+@pytest.mark.e2e
 def test_sc_003_storage_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
@@ -26,17 +28,20 @@ def test_sc_003_storage_create(logged_in_setup):
     assert success_element.is_displayed()
 
 
+@pytest.mark.e2e
 def test_sc_004_vnet_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
     target_vnet_name = "vnet-team03-e2etest"
+    availability_zone = "gov-central-01-a"
 
     page.click(locator.NETWORK_BTN)
     page.click(locator.VNET_BTN)
     page.click(locator.VNET_CREATE_BTN)
 
     page.clear_and_type(locator.NAME_INPUT, target_vnet_name)
-
+    page.click(locator.VC_AZ_DROPDOWN)
+    page.click((By.XPATH, locator.VC_AZ_OPTION_XPATH.format(availability_zone)))
     page.click(locator.SUBMIT_BTN)
 
     success_xpath = (By.XPATH, f"//tbody/tr/td[text()='{target_vnet_name}']")
@@ -44,6 +49,7 @@ def test_sc_004_vnet_create(logged_in_setup):
     assert success_element.is_displayed(), "VNet 생성 후 목록에서 확인할 수 없습니다."
 
 
+@pytest.mark.e2e
 def test_sc_005_subnet_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
@@ -78,6 +84,7 @@ def test_sc_005_subnet_create(logged_in_setup):
     assert success_element.is_displayed(), "서브넷 항목이 목록 화면에 정상적으로 표시되지 않습니다."
 
 
+@pytest.mark.e2e
 def test_sc_006_vm_create(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
@@ -120,6 +127,7 @@ def test_sc_006_vm_create(logged_in_setup):
     assert success_element.is_displayed(), "VM이 목록에 최종 반영되지 않았습니다."
 
 
+@pytest.mark.e2e
 def test_sc_007_vm_edit(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
@@ -141,6 +149,7 @@ def test_sc_007_vm_edit(logged_in_setup):
     assert edited_element.is_displayed(), "수정된 이름이 화면에 표시되지 않습니다."
 
 
+@pytest.mark.e2e
 def test_sc_008_vm_delete(logged_in_setup):
     driver = logged_in_setup
     page = BasePage(driver)
