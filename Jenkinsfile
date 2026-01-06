@@ -18,12 +18,14 @@ pipeline {
         stage('Prepare Python Environment') {
             steps {
                 sh '''
+                bash -lc "
                 cd project_root
                 python3 -m venv .venv
                 source .venv/bin/activate
                 pip install --upgrade pip
                 pip install -r requirements.txt
                 pip install allure-pytest
+                "
                 '''
             }
         }
