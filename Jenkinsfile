@@ -16,84 +16,125 @@ pipeline {
             }
         }
 
-
         stage('Run API Functional Tests (Parallel)') {
             parallel {
 
                 stage('API - BlockStorage') {
                     steps {
-                        sh '''
-                        cd project_root
-                        source .venv/bin/activate
-                        pytest tests/api/blockstorage -v \
-                          --alluredir=allure-results/api_blockstorage
-                        '''
+                        withCredentials([
+                            string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+                        ]) {
+                            sh '''
+                            set -e
+                            cd project_root
+                            . .venv/bin/activate
+                            pytest tests/api/blockstorage -v \
+                              --alluredir=allure-results/api_blockstorage
+                            '''
+                        }
                     }
                 }
 
                 stage('API - Compute') {
                     steps {
-                        sh '''
-                        cd project_root
-                        source .venv/bin/activate
-                        pytest tests/api/compute -v \
-                          --alluredir=allure-results/api_compute
-                        '''
+                        withCredentials([
+                            string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+                        ]) {
+                            sh '''
+                            set -e
+                            cd project_root
+                            . .venv/bin/activate
+                            pytest tests/api/compute -v \
+                              --alluredir=allure-results/api_compute
+                            '''
+                        }
                     }
                 }
 
                 stage('API - Network') {
                     steps {
-                        sh '''
-                        cd project_root
-                        source .venv/bin/activate
-                        pytest tests/api/network -v \
-                          --alluredir=allure-results/api_network
-                        '''
+                        withCredentials([
+                            string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+                        ]) {
+                            sh '''
+                            set -e
+                            cd project_root
+                            . .venv/bin/activate
+                            pytest tests/api/network -v \
+                              --alluredir=allure-results/api_network
+                            '''
+                        }
                     }
                 }
 
                 stage('API - Object') {
                     steps {
-                        sh '''
-                        cd project_root
-                        source .venv/bin/activate
-                        pytest tests/api/object -v \
-                          --alluredir=allure-results/api_object
-                        '''
+                        withCredentials([
+                            string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+                        ]) {
+                            sh '''
+                            set -e
+                            cd project_root
+                            . .venv/bin/activate
+                            pytest tests/api/object -v \
+                              --alluredir=allure-results/api_object
+                            '''
+                        }
                     }
                 }
 
                 stage('API - Home') {
                     steps {
-                        sh '''
-                        cd project_root
-                        source .venv/bin/activate
-                        pytest tests/api/test_home.py -v \
-                          --alluredir=allure-results/api_home
-                        '''
+                        withCredentials([
+                            string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+                        ]) {
+                            sh '''
+                            set -e
+                            cd project_root
+                            . .venv/bin/activate
+                            pytest tests/api/test_home.py -v \
+                              --alluredir=allure-results/api_home
+                            '''
+                        }
                     }
                 }
 
                 stage('API - Infra') {
                     steps {
-                        sh '''
-                        cd project_root
-                        source .venv/bin/activate
-                        pytest tests/api/test_infra.py -v \
-                          --alluredir=allure-results/api_infra
-                        '''
+                        withCredentials([
+                            string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+                        ]) {
+                            sh '''
+                            set -e
+                            cd project_root
+                            . .venv/bin/activate
+                            pytest tests/api/test_infra.py -v \
+                              --alluredir=allure-results/api_infra
+                            '''
+                        }
                     }
                 }
 
                 stage('API - ParallelFileSystem') {
                     steps {
-                        sh '''
-                        cd project_root
-                        source .venv/bin/activate
-                        pytest tests/api/test_parallelfilesystem.py -v \
-                          --alluredir=allure-results/api_pfs
-                        '''
+                        withCredentials([
+                            string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+                            string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+                        ]) {
+                            sh '''
+                            set -e
+                            cd project_root
+                            . .venv/bin/activate
+                            pytest tests/api/test_parallelfilesystem.py -v \
+                              --alluredir=allure-results/api_pfs
+                            '''
+                        }
                     }
                 }
             }
@@ -110,29 +151,34 @@ pipeline {
 
         stage('Run E2E Tests') {
             steps {
-                sh '''
-                cd project_root
-                source .venv/bin/activate
-                pytest tests/e2e -v \
-                  --alluredir=allure-results/e2e
-                '''
+                withCredentials([
+                    string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+                    string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
+                ]) {
+                    sh '''
+                    set -e
+                    cd project_root
+                    . .venv/bin/activate
+                    pytest tests/e2e -v \
+                      --alluredir=allure-results/e2e
+                    '''
+                }
             }
         }
     }
 
     post {
         always {
-            allure(
-                results: [[path: 'project_root/allure-results']]
-            )
+            allure(results: [[path: 'project_root/allure-results']])
 
             withCredentials([
+                string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
                 string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
             ]) {
                 sh '''
                 cd project_root
-                source .venv/bin/activate
-                export PYTHONPATH=$(pwd)
+                . .venv/bin/activate
+                export PYTHONPATH="$(pwd)"
                 python performance/cleanup/cleanup_entry.py || true
                 '''
             }
