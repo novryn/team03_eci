@@ -19,10 +19,11 @@
 | **총 테스트 소요 시간** | **약 3분** |
 | **Jenkins 성공률 평균** | **나중에추가%** |
 
+<details>
+<summary><strong>Allure 결과 리포트 미리보기</strong></summary>
+<img src="/uploads/d41dc26e20ed6e58fdfc93ad0809c9ea/ㅇㄴㄹㅇㄴㅇㄹ.png" width="70%"/>
 
-- **Allure 결과 리포트 미리보기**
-
-사진추가
+</details>
 
 <br>
 
@@ -105,13 +106,9 @@
     python -m scripts.get_token
 
     # 2. 6개의 프로세스로 병렬 실행 (자신의 cpu 스펙의 맞게 갯수를 설정)
-    pytest -n 6 tests/api 
+    python -m pytest tests/api --local-parallel --workers 6 
 ```
 
-3. 리포트 확인
-    
-    추후 추추추가
-    
 
 <br>
 
