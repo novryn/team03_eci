@@ -266,3 +266,46 @@ API 특성에 따라 성능 테스트 유형을 구분하여 설계하였습니�
 - 테스트 코드는 크로스 플랫폼 실행을 고려하여 작성되었습니다.
 - 하지만 팀 내 macOS 환경이 부재하여 macOS에서의 실제 실행 검증은 수행하지 못했습니다.
 - 해당 환경에 대한 실행 가능성은 추가 검증이 필요합니다.
+
+<br>
+
+## 💥 트러블슈팅
+
+- **E2E 테스트 중 리소스 상태 업데이트 지연 및 세션 유지 문제**
+    - **문제**: UI상에서 상태 변화가 즉시 감지되지 않아 테스트 검증 단계에서 실패가 발생
+    - **해결방법**: 브라우저 새로고침 대체 및 자동 재시도 로직 도입
+    - **결과**:  테스트 100% 성공
+        
+        [🔗 멀티쓰레드 자원 경합 및 Race Condition 해결 ](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_3/team03_eci/-/wikis/troubleshooting---performance)
+        
+
+- **성능테스트 중 공유 변수 덮어쓰기로 인한 자원 삭제 실패 개선**
+    - **문제**: 자원을 생성하고 ID를 추출했으나, 전역 공간에 저장할 때 고유한 식별자 없이 저장하여 이전 쓰레드의 ID를 덮어쓰는 현상 발생
+    - **해결방법**:  각 쓰레드의 고유 번호를 키값에 결합하여 논리적으로 분리된 저장 공간을 구현
+    - **결과**:  생성된 자원을 루프를 돌며 정확히 삭제함으로써 서버 내 좀비 리소스 발생을 차단함
+        
+        [🔗 리소스 상태 업데이트 지연 및 세션 유지 문제 ](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_3/team03_eci/-/wikis/troubleshooting-e2e)
+        
+
+- **MUI Autocomplete 및 Select 자동화 이슈**
+    - **문제**: 키보드 입력이 일어나지 않거나, 옵션 선택이 실패하거나, 폼 validation 작동이 일어나지 않아 생성 버튼 비활성화 유지됨
+    - **해결방법**:  각 형식별로 드롭다운 옵션 선택 및 값 입력 방식을 바꾼 뒤, 헤더 선택으로 blur 이벤트 발생으로 트리거 해결
+    - **결과**:  각각 선택한값이 'value'에 정상 반영되고, 'aria-expanded' 속성이 false로 변경되며 버튼 활성화 성공
+        
+        [🔗 MUI Autocomplete ](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_3/team03_eci/-/wikis/MUI-Autocomplete/MUI-Autocomplete-%EB%B0%8F-Select-%EC%9E%90%EB%8F%99%ED%99%94-%EC%9D%B4%EC%8A%88)
+        
+
+- **공용 테스트 환경에서의 성능 테스트 리소스 관리 설계**
+    - **문제**: 공용 ECI 서비스의 리소스 생성 제한으로 단일 Setup 기반 성능 테스트가 불안정함
+    - **해결방법**:  Setup을 2단계로 분리하고 JSR223 + props 전역변수로 리소스를 공유해 GET 중심 성능 테스트 구조로 재설계
+    - **결과**:  서비스 제약을 준수하면서 안정적인 성능 테스트 수행 및 테스트 종료 후 리소스 누적 없이 정리 가능
+        
+        [🔗 성능 테스트 리소스 관리 설계](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_3/team03_eci/-/wikis/%EA%B3%B5%EC%9A%A9-%ED%85%8C%EC%8A%A4%ED%8A%B8-%ED%99%98%EA%B2%BD%EC%97%90%EC%84%9C%EC%9D%98-%EC%84%B1%EB%8A%A5-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EB%A6%AC%EC%86%8C%EC%8A%A4-%EA%B4%80%EB%A6%AC-%EC%84%A4%EA%B3%84)
+        
+
+- **병렬 테스트 실행 시 과도한 실행 시간 및 실패 발생**
+    - **문제**:  병렬 테스트 실행 시 23분 소요, 9개 테스트 실패(403), Grant 테스트 teardown 97초 과다
+    - **해결방법**:  Polling 횟수 조정, 병렬 부하 고려한 활성화 대기 시간 증가, Timestamp 밀리초 단위 변경, 재시도 간격 단축
+    - **결과**:  병렬 실행 시간 80% 단축, 테스트 실패율 개선, Teardown 시간 44% 단축
+      
+        [🔗 병렬 테스트 최적화](https://kdt-gitlab.elice.io/qa_track/class_02/qa-project2/team_3/team03_eci/-/wikis/%EB%B3%91%EB%A0%AC-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%B5%9C%EC%A0%81%ED%99%94-%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85-%EB%B3%B4%EA%B3%A0%EC%84%9C)
