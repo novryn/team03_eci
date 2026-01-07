@@ -44,6 +44,5 @@
 |실행 환경 | headless mode|
 |테스트 완료 시간 | 3분11초|
 
- * Allure 결과 리포트 미리보기  
-
-# ▪️시연 영상
+서버 불안정으로 인해 실패 케이스가 2개 있음
+ * [🔗Allure 결과 리포트](http://127.0.0.1:5500/project_root/reports/allure-report/index.html)
