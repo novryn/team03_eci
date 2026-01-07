@@ -15,7 +15,7 @@ def object_storage_factory(api_client, worker_id="master"):
 
     def create_bucket(name_suffix):
         try:
-            unique_id = f"{worker_id}-{int(time.time())}"
+            unique_id = f"{worker_id}-{int(time.time() * 1000)}"
             bucket_name = f"test-bucket-{name_suffix}-{unique_id}"
 
             payload = {
@@ -38,9 +38,9 @@ def object_storage_factory(api_client, worker_id="master"):
             bucket_id = response.json()["id"]
             created["buckets"].append(bucket_id)
 
-            # 버킷 활성화 대기 (최대 30초)
+            # 버킷 활성화 대기 (최대 15초)
             logger.info(f"Waiting for bucket {bucket_id} to be activated...")
-            for i in range(30):
+            for i in range(15):
                 check_response = api_client.get(f"{endpoint}/{bucket_id}")
                 if check_response.status_code == 200:
                     bucket_data = check_response.json()
@@ -54,7 +54,7 @@ def object_storage_factory(api_client, worker_id="master"):
                 time.sleep(1)
 
             status = bucket_data.get("status")
-            message = f"Bucket {bucket_id} not activated after 30 seconds, status: {status}"
+            message = f"Bucket {bucket_id} not activated after 15 seconds, status: {status}"
             logger.warning(message)
             return bucket_id
 
@@ -64,7 +64,7 @@ def object_storage_factory(api_client, worker_id="master"):
 
     def create_user(name_suffix):
         try:
-            unique_id = f"{worker_id}-{int(time.time())}"
+            unique_id = f"{worker_id}-{int(time.time() * 1000)}"
             user_name = f"test-user-{name_suffix}-{unique_id}"
 
             payload = {
@@ -86,9 +86,9 @@ def object_storage_factory(api_client, worker_id="master"):
             user_id = response.json()["id"]
             created["users"].append(user_id)
 
-            # 사용자 활성화 대기 (최대 30초)
+            # 사용자 활성화 대기 (최대 15초)
             logger.info(f"Waiting for user {user_id} to be activated...")
-            for i in range(30):
+            for i in range(15):
                 check_response = api_client.get(f"{endpoint}/user/{user_id}")
                 if check_response.status_code == 200:
                     user_data = check_response.json()
@@ -102,7 +102,7 @@ def object_storage_factory(api_client, worker_id="master"):
                 time.sleep(1)
 
             logger.warning(
-                f"User {user_id} not activated after 30 seconds, status: {user_data.get('status')}"
+                f"User {user_id} not activated after 15 seconds, status: {user_data.get('status')}"
             )
             return user_id
 
@@ -134,9 +134,9 @@ def object_storage_factory(api_client, worker_id="master"):
                 if grant_id:
                     created["grants"].append(grant_id)
 
-                    # 권한 활성화 대기 (최대 30초)
+                    # 권한 활성화 대기 (최대 15초)
                     logger.info(f"Waiting for grant {grant_id} to be activated...")
-                    for i in range(30):
+                    for i in range(15):
                         check_response = api_client.get(f"{endpoint}/user_grant/{grant_id}")
                         if check_response.status_code == 200:
                             grant_data = check_response.json()
@@ -149,7 +149,7 @@ def object_storage_factory(api_client, worker_id="master"):
 
                         time.sleep(1)
 
-                    logger.warning(f"Grant {grant_id} not activated after 30 seconds")
+                    logger.warning(f"Grant {grant_id} not activated after 15 seconds")
                     return grant_id
                 else:
                     logger.error(f"Grant creation returned no id: {response.text[:200]}")
@@ -183,17 +183,17 @@ def object_storage_factory(api_client, worker_id="master"):
 
             # 409 에러면 리소스가 아직 사용 중 - 재시도
             if delete_response.status_code == 409:
-                for retry in range(2):  # 최대 2번 재시도
+                for retry in range(2):
                     logger.warning(
                         f"Grant {grant_id} still in use, retrying (attempt {retry + 1}/2)..."
                     )
-                    time.sleep(3)
+                    time.sleep(2)
                     delete_response = api_client.delete(f"{endpoint}/user_grant/{grant_id}")
                     if delete_response.status_code != 409:
                         break
 
-            # 삭제 완료 대기 (최대 30초)
-            for i in range(30):
+            # 삭제 완료 대기 (최대 15초)
+            for i in range(15):
                 check_response = api_client.get(f"{endpoint}/user_grant/{grant_id}")
                 if check_response.status_code == 404:
                     logger.info(f"Grant {grant_id} deleted successfully")
@@ -208,8 +208,8 @@ def object_storage_factory(api_client, worker_id="master"):
 
     # Grant가 실제로 삭제됐을 때만 추가 대기
     if deleted_grants_count > 0:
-        logger.info(f"Waiting 3s for {deleted_grants_count} grants to be fully deleted...")
-        time.sleep(3)
+        logger.info(f"Waiting 2s for {deleted_grants_count} grants to be fully deleted...")
+        time.sleep(2)
 
     # 2. 버킷 삭제
     for bucket_id in created["buckets"]:
@@ -219,17 +219,17 @@ def object_storage_factory(api_client, worker_id="master"):
 
             # 409 에러면 grant가 남아있는 것 - 재시도
             if delete_response.status_code == 409:
-                for retry in range(2):  # 최대 2번 재시도
+                for retry in range(2):
                     logger.warning(
                         f"Bucket {bucket_id} has remaining grants, retrying (attempt {retry + 1}/2)"
                     )
-                    time.sleep(3)
+                    time.sleep(2)
                     delete_response = api_client.delete(f"{endpoint}/{bucket_id}")
                     if delete_response.status_code != 409:
                         break
 
-            # 삭제 완료 대기 (최대 30초)
-            for i in range(30):
+            # 삭제 완료 대기 (최대 15초)
+            for i in range(15):
                 check_response = api_client.get(f"{endpoint}/{bucket_id}")
                 if check_response.status_code == 404:
                     logger.info(f"Bucket {bucket_id} deleted successfully")
@@ -249,17 +249,17 @@ def object_storage_factory(api_client, worker_id="master"):
 
             # 409 에러면 grant가 남아있는 것 - 재시도
             if delete_response.status_code == 409:
-                for retry in range(2):  # 최대 2번 재시도
+                for retry in range(2):
                     logger.warning(
                         f"User {user_id} has remaining grants, retrying (attempt {retry + 1}/2)..."
                     )
-                    time.sleep(3)
+                    time.sleep(2)
                     delete_response = api_client.delete(f"{endpoint}/user/{user_id}")
                     if delete_response.status_code != 409:
                         break
 
-            # 삭제 완료 대기 (최대 30초)
-            for i in range(30):
+            # 삭제 완료 대기 (최대 15초)
+            for i in range(15):
                 check_response = api_client.get(f"{endpoint}/user/{user_id}")
                 if check_response.status_code == 404:
                     logger.info(f"User {user_id} deleted successfully")
