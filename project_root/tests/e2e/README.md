@@ -27,25 +27,22 @@
     │  └── pages/                    # Page Object 클래스 (UI 요소 및 메서드 정의)
     │      ├── base_page.py
     │      ├── login_page.py
-    │      └── network_page.py
+    │      ├── network_page.py
+    │      └── object_page.py
     ├─ tests/
     │  └─ e2e/                       # 핵심 시나리오 UI 테스트
-    │     ├─ conftest.py
-    │     ├─ test_cluster_crud.py
-    │     ├─ test_nt.py
-    │     ├─ test_resource.py
-    │     └─ test_vm_create.py
-    └─ env/                       # 환경 변수 설정 파일 
+    │     ├─ test_scenario_create.py
+    │     └─ test_scenario_resources.py
+    └─ env/                          # 환경 변수 설정 파일 
 ```
 
 # ▪️결과 리포트
 |**항목**|**결과**|
 |:--- |:--- |
-|총 테스트 케이스 | 22개 |
-|자동화 성공 케이스 | 22개 |
-|실행 환경 | 병렬 2개 파일|
-|Jenkins 성공률 | xx%|
+|총 테스트 케이스 | 17개 |
+|자동화 성공 케이스 | 17개 |
+|실행 환경 | headless mode|
+|테스트 완료 시간 | 3분11초|
 
- * Allure 결과 리포트 미리보기  
-
-# ▪️시연 영상
+서버 불안정으로 인해 실패 케이스가 2개 있음
+ * [🔗Allure 결과 리포트](http://127.0.0.1:5500/project_root/reports/allure-report/index.html)
