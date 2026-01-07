@@ -13,3 +13,7 @@ performance/report/*
 # 개인별 bat 파일 (각자 로컬에서만 사용)
 performance/run_jmeter_*.bat
 performance/*_local.bat
+
+# Allure
+reports
+.allure/
