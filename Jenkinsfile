@@ -16,15 +16,15 @@ pipeline {
             }
         }
 
-
         stage('Run API Functional Tests (Parallel)') {
             parallel {
 
                 stage('API - BlockStorage') {
                     steps {
                         sh '''
+                        set -e
                         cd project_root
-                        source .venv/bin/activate
+                        . .venv/bin/activate
                         pytest tests/api/blockstorage -v \
                           --alluredir=allure-results/api_blockstorage
                         '''
@@ -34,8 +34,9 @@ pipeline {
                 stage('API - Compute') {
                     steps {
                         sh '''
+                        set -e
                         cd project_root
-                        source .venv/bin/activate
+                        . .venv/bin/activate
                         pytest tests/api/compute -v \
                           --alluredir=allure-results/api_compute
                         '''
@@ -45,8 +46,9 @@ pipeline {
                 stage('API - Network') {
                     steps {
                         sh '''
+                        set -e
                         cd project_root
-                        source .venv/bin/activate
+                        . .venv/bin/activate
                         pytest tests/api/network -v \
                           --alluredir=allure-results/api_network
                         '''
@@ -56,8 +58,9 @@ pipeline {
                 stage('API - Object') {
                     steps {
                         sh '''
+                        set -e
                         cd project_root
-                        source .venv/bin/activate
+                        . .venv/bin/activate
                         pytest tests/api/object -v \
                           --alluredir=allure-results/api_object
                         '''
@@ -67,8 +70,9 @@ pipeline {
                 stage('API - Home') {
                     steps {
                         sh '''
+                        set -e
                         cd project_root
-                        source .venv/bin/activate
+                        . .venv/bin/activate
                         pytest tests/api/test_home.py -v \
                           --alluredir=allure-results/api_home
                         '''
@@ -78,8 +82,9 @@ pipeline {
                 stage('API - Infra') {
                     steps {
                         sh '''
+                        set -e
                         cd project_root
-                        source .venv/bin/activate
+                        . .venv/bin/activate
                         pytest tests/api/test_infra.py -v \
                           --alluredir=allure-results/api_infra
                         '''
@@ -89,8 +94,9 @@ pipeline {
                 stage('API - ParallelFileSystem') {
                     steps {
                         sh '''
+                        set -e
                         cd project_root
-                        source .venv/bin/activate
+                        . .venv/bin/activate
                         pytest tests/api/test_parallelfilesystem.py -v \
                           --alluredir=allure-results/api_pfs
                         '''
@@ -111,8 +117,9 @@ pipeline {
         stage('Run E2E Tests') {
             steps {
                 sh '''
+                set -e
                 cd project_root
-                source .venv/bin/activate
+                . .venv/bin/activate
                 pytest tests/e2e -v \
                   --alluredir=allure-results/e2e
                 '''
@@ -122,17 +129,15 @@ pipeline {
 
     post {
         always {
-            allure(
-                results: [[path: 'project_root/allure-results']]
-            )
+            allure(results: [[path: 'project_root/allure-results']])
 
             withCredentials([
                 string(credentialsId: 'ECI_ACCESS_TOKEN', variable: 'ECI_ACCESS_TOKEN')
             ]) {
                 sh '''
                 cd project_root
-                source .venv/bin/activate
-                export PYTHONPATH=$(pwd)
+                . .venv/bin/activate
+                export PYTHONPATH="$(pwd)"
                 python performance/cleanup/cleanup_entry.py || true
                 '''
             }
