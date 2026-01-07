@@ -15,6 +15,5 @@ performance/run_jmeter_*.bat
 performance/*_local.bat
 
 # Allure
-reports/allure-results/
-reports/allure-report/
+reports
 .allure/
