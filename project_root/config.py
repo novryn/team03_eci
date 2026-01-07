@@ -10,7 +10,6 @@ if dotenv_path:
 
 
 ZONE_ID = os.getenv("ZONE_ID")
-REGION = os.getenv("REGION")
 BASE_URL = os.getenv("BASE_URL")
 ECI_ACCESS_TOKEN = os.getenv("ECI_ACCESS_TOKEN")
 
